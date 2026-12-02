@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
-import { TimedStep, chapterTime, chapterWarnings, toChapters, toVtt, vttTime } from "./Timeline.ts";
+import type { TimedStep } from "./Timeline.ts";
+import { chapterTime, chapterWarnings, toChapters, toVtt, vttTime } from "./Timeline.ts";
 
 const steps: TimedStep[] = [
   { id: "a", chapter: "Welcome", text: "Hello.", start: 0, duration: 2 },

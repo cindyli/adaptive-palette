@@ -6,7 +6,7 @@ after the UI changes.
 ## Playlists
 
 Each video teaches one feature in under 6 minutes. Transcripts are written and reviewed before a video is
-recorded. The `welcome` overview video is in neither playlist. The design, with what each video covers, is in
+recorded. The design, with what each video covers, is in
 `docs/superpowers/specs/2026-11-27-training-videos-design.md` (kept locally, not in git).
 
 AAC users:
@@ -85,16 +85,15 @@ No Ollama is needed. Model replies come from each video's `stubs.json`.
 ## Record a video
 
 ```bash
-npm run video -- welcome            # English
-npm run video -- welcome --lang en
-npm run video -- layout             # Welcome and Palette Layout
+npm run video -- layout             # English
+npm run video -- layout --lang en
 ```
 
 This writes to `videos/output/` (not committed):
 
-- `welcome.en.mp4` — the video with narration
-- `welcome.en.vtt` — captions
-- `welcome.en.description.txt` — the YouTube description, with chapters
+- `layout.en.mp4` — the video with narration
+- `layout.en.vtt` — captions
+- `layout.en.description.txt` — the YouTube description, with chapters
 
 It also sets the video's date and commit in `versions.json`.
 
@@ -119,7 +118,7 @@ Watch the video and check that:
 ## Add a video
 
 1. Create `scripts/<name>/` with `steps.ts`, `narration.en.json`, `description.en.txt` and `stubs.json`. Copy
-   `scripts/welcome/`. The runner puts the chapters in place of the `{{chapters}}` line in the description.
+   `scripts/layout/`. The runner puts the chapters in place of the `{{chapters}}` line in the description.
 2. Each step has an `id`; `narration.<lang>.json` has the text for every id.
 3. Give the first step `title: true` to show its narration as a title card, for at least 3 seconds. The video
    opens on it. Give `title` text to show that text on the card in place of the narration, which is still
@@ -140,7 +139,7 @@ Watch the video and check that:
 9. List every model that `public/config.json` asks for in `stubs.json` `models`, or the first-run setup
    dialog covers the screen. The runner fails if the app asks Ollama for something with no stub.
 10. To show something no shipped palette has, export `prepare(context)` from `steps.ts` and route the
-   palette file to a changed copy there. `scripts/welcome/` does this to show pictures.
+   palette file to a changed copy there. `scripts/layout/` does this to show pictures.
 11. To set app data before the video starts, export `setup(page)` from `steps.ts`. It runs once the app has
     loaded, and nothing it does is seen. `scripts/layout/` saves messages there so the word suggestions are filled.
 12. Export `style = "drawn"` for the look of a hand-made screen recording: red boxes and arrows that draw
@@ -150,7 +149,7 @@ Watch the video and check that:
 When writing the steps:
 
 1. Reload the page or reset its data only in a step with a title card, so the reload is not seen. The card
-   stays up while the page reloads. `scripts/welcome/` does this in its `privacy` step.
+   stays up while the page reloads. `scripts/layout/` does this in its `layout-title` step.
 2. Highlight only what the narration is talking about. When there is nothing on screen to point at, such
    as privacy, use a title card with short text.
 3. Keep title card text short. The runner removes a trailing period.
@@ -160,7 +159,6 @@ When writing the steps:
    the highlight is drawn under the card first.
 5. To set app state the screen cannot reach, import the app's module in `page.evaluate` by its dev server
    path, such as `/src/client/features/about-me/AboutMeState.ts`. That gives the app's own copy.
-   `scripts/welcome/` does this to fill About Me.
 6. To point at something, call `arrow(page, selector)` from `lib/Highlight.ts` for a plain arrow from below, or
    `arrow(page, selector, "label")` for a labelled arrow from the left. Arrows stay until the next step.
 7. To show pictures on the home board, call `routePictures` from `lib/Pictures.ts` in `prepare`.
