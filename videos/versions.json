@@ -1,8 +1,15 @@
 {
   "layout": {
     "en": {
-      "recorded": "2026-11-30",
-      "commit": "7111964-dirty",
+      "recorded": "2026-12-02",
+      "commit": "4f5d259-dirty",
+      "youtube": ""
+    }
+  },
+  "switches": {
+    "en": {
+      "recorded": "2026-12-02",
+      "commit": "4f5d259-dirty",
       "youtube": ""
     }
   }

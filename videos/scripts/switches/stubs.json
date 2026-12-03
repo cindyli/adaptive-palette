@@ -1,0 +1,15 @@
+{
+  "models": [
+    "gemma4:12b"
+  ],
+  "chat": [
+    {
+      "match": "predict the next word",
+      "reply": "hurts\nhelp\nnow\nmedicine\nplease"
+    },
+    {
+      "match": "You are a communication assistant for someone using a Bliss-symbol AAC device",
+      "reply": "1. My head hurts.\n2. I have a headache."
+    }
+  ]
+}

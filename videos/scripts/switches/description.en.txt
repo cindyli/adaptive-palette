@@ -1,0 +1,19 @@
+How to use Adaptive Palette with two switches: Move and Select. Follow along as we build the message "my head painful" and say it, one press at a time.
+
+In this video:
+• Choosing a row, then a cell, with Move and Select
+• Opening a folder, and going back with Home
+• Getting out of a wrong row with Exit row
+• Removing a wrong word with Delete
+• Saying your message with Speak
+• Boxes, and when a helper types for you
+
+A helper turns switch scanning on in Adjust Settings. The switches must send Space (Move) and Enter (Select).
+
+Try it online: https://adaptive-palette.pages.dev/
+Install the desktop version: https://github.com/inclusive-design/adaptive-palette/blob/main/docs/Deployment.md
+
+Funded in part by a grant from IDEA, NFRF and the Government of Canada. Developed by OCAD University and the Inclusive Design Research Centre.
+
+Chapters
+{{chapters}}

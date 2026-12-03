@@ -5,18 +5,16 @@ after the UI changes.
 
 ## Playlists
 
-Each video teaches one feature in under 6 minutes. Transcripts are written and reviewed before a video is
-recorded. The design, with what each video covers, is in
-`docs/superpowers/specs/2026-11-27-training-videos-design.md` (kept locally, not in git).
+Each video teaches one feature in under 6 minutes.
 
 AAC users:
 
 | # | Video | Status |
 | --- | --- | --- |
 | 1 | Welcome and Palette Layout (`layout`) | Recorded. Its closing list must be re-recorded to match these playlists |
-| 2 | Using Two Switches | Not started |
+| 2 | Using Two Switches (`switches`) | Recorded |
 | 3 | Word Suggestions | Not started |
-| 4 | Make Sentences | Transcript in review: `transcripts/u04-make-sentences.md` |
+| 4 | Make Sentences | Narration drafted |
 | 5 | Msg Style | Not started |
 | 6 | Indicators and Modifiers | Not started |
 | 7 | Add Symbol to Message | Not started |
@@ -28,7 +26,7 @@ Support people:
 
 | # | Video | Status |
 | --- | --- | --- |
-| 1 | Installing the Desktop Version | Transcript in review: `transcripts/s01-installing-the-desktop-version.md` |
+| 1 | Installing the Desktop Version | Narration drafted |
 | 2 | First-Run Setup, and When the AI Is Off | Not started |
 | 3 | Settings Overview | Not started |
 | 4 | Switch Access and Keyboard Shortcuts | Not started |
@@ -36,18 +34,6 @@ Support people:
 | 6 | About Me | Same video as AAC users 9 |
 | 7 | Your Data | Same video as AAC users 10 |
 | 8 | Updating and Uninstalling | Not started |
-
-Next step: once the two transcripts in review come back, write the other transcripts in their style, using the
-reviewers' comments.
-
-Transcript rules:
-
-1. Each chapter is a `##` heading under the `#` title with a table: `# | On screen | Narration`.
-2. **Bold** is a button or message exactly as the screen shows it. *Italic* is a symbol chosen on a palette.
-   "Quotes" are title-card text, AI suggestions, app speech or typed words.
-3. The example person has a brother called Sam. Use only symbols on the standard chart.
-4. Check a transcript with `python3 docs/superpowers/transcripts/check.py <file>`, run from the repo root: names
-   must match the app, at most 650 words, at least 3 chapters.
 
 ## Requirements
 
@@ -165,6 +151,12 @@ When writing the steps:
 8. In the drawn style, `click(page, selector, { box: true })` draws a box around a cell before clicking it, and
    `drawArrow(page, to, { from })` draws a curved arrow from one element to another, or with `{ corner: true }` to
    a folder's fold.
+9. For switch scanning, use `lib/Switches.ts`. Turn scanning on in `prepare` by routing `config.json`, as
+   `scripts/switches/` does. `showSwitches` draws the Move and Select switches in a band below the app, which it makes
+   shorter (not zoomed, which would misplace the scan outline). `press` lights one and sends its key; `showHelperTyping`
+   dims them while a helper types. `moveTo(page, selector)` presses Move until the scan is on the target, or on the exit
+   stop with `EXIT_ROW`; `choose` goes to a cell's row, then the cell, and selects it. Name targets, never press counts,
+   so a changed layout fails the recording rather than choosing the wrong cell.
 
 ## Lessons from making video
 
@@ -175,6 +167,9 @@ Writing the narration:
    same slide.
 2. Name one thing at a time, in the order the screen marks it, so each phrase has one box or arrow to land on.
 3. Keep one idea per step. A short step is easier to time, and the step's start is a fixed point to time from.
+4. Name buttons and messages exactly as the screen shows them.
+5. Keep a video to at most 650 words of narration, about 6 minutes.
+6. The example person has a brother called Sam. Use only symbols on the standard chart.
 
 Making the screen look like real use:
 
