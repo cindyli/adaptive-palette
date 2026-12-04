@@ -1,0 +1,12 @@
+How to install the desktop version of Adaptive Palette on a Mac or a Windows computer, for the people who support an AAC user: what it needs, installing Ollama for the AI features, letting the app through the security warning once, setting up the AI the first time, what works when the AI is off, and starting and stopping it.
+
+Response Time Test: https://github.com/inclusive-design/adaptive-palette/blob/main/docs/ResponseTimeTest.md
+Download Ollama: https://ollama.com/download
+Download Adaptive Palette: https://github.com/inclusive-design/adaptive-palette/releases
+Full install guide: https://github.com/inclusive-design/adaptive-palette/blob/main/docs/Deployment.md
+Try it online, with no AI and nothing saved: https://adaptive-palette.pages.dev/
+
+Funded in part by a grant from IDEA, NFRF and the Government of Canada. Developed by OCAD University and the Inclusive Design Research Centre.
+
+Chapters
+{{chapters}}

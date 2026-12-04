@@ -50,6 +50,9 @@ export interface Step {
 /** What a script's `steps.ts` exports. */
 export interface Script {
   steps: Step[];
+  /** The video's place in its playlist: `U` for AAC users or `S` for support people, then its number, such as
+   * "S1". Starts its output file names. */
+  code: string;
   /** Changes the browser before the app opens, such as routing a palette file to a changed copy. */
   prepare?: (context: BrowserContext) => Promise<void>;
   /** "drawn" for hand-drawn red boxes and arrows, and a pointer that glides from click to click. */
@@ -294,6 +297,9 @@ async function main (): Promise<void> {
   const scriptDir = path.join(VIDEOS, "scripts", name);
   const script = await import(path.join(scriptDir, "steps.ts")) as Script;
   const { steps } = script;
+  if (!/^[US]\d+$/.test(script.code ?? "")) {
+    throw new Error(`${name}/steps.ts must export code, such as "S1"`);
+  }
   const narration = await loadNarration(scriptDir, lang, steps);
   const cards = await loadCards(scriptDir, lang, steps);
   const theme = await loadTheme(scriptDir);
@@ -312,7 +318,7 @@ async function main (): Promise<void> {
     const { video, timed, offset, total } = await recordSteps(script, durations, narration, cards, theme, stubs, workDir);
 
     console.log("3. Combining video and narration");
-    const base = `${name}.${lang}`;
+    const base = `${script.code} - ${name}.${lang}`;
     await combine(video, clips, timed, offset, total, path.join(workDir, `${base}.mp4`));
     await writeFile(path.join(workDir, `${base}.vtt`), toVtt(timed));
     await writeFile(path.join(workDir, `${base}.description.txt`), await loadDescription(scriptDir, lang, toChapters(timed)));

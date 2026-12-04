@@ -44,6 +44,7 @@ const MODULES = {
   log: "/src/client/core/MessageLog.ts"
 };
 
+export const code = "U1";
 export const style = "drawn";
 // Waits below are where the narration names the next thing, measured from the step's start.
 

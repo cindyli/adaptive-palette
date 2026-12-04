@@ -29,6 +29,7 @@ const KEEP_SENTENCES = `${BOX} .dialogFooter button:nth-of-type(2)`;
 const SENTENCES = ".sentenceChoice";
 const SCAN_OUTLINE = "#switchScanOverlay";
 
+export const code = "U2";
 export const style = "drawn";
 
 /** Turn switch scanning on, by serving `config.json` with it enabled. */

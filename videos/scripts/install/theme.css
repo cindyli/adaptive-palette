@@ -1,0 +1,74 @@
+/* The layout video's look (copied from scripts/layout/theme.css: the runner reads only this folder's theme). */
+#videoTitle { background: #2b2b2b; color: #1fc6c6; font: bold 64px/1.3 sans-serif; }
+#videoBanner { background: #21c8c8; color: #1a2a3a; border-bottom: 4px solid #000; box-sizing: border-box; }
+#videoHighlight { outline: 6px solid #e00000; outline-offset: 0; box-shadow: none; }
+.videoArrow { color: #e00000; }
+.videoArrowLabel { background: #21c8c8; color: #1a2a3a; }
+#videoDraw { color: #e00000; }
+
+.slide {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 24px; background: #21c8c8; color: #1a2a3a; font: 600 44px/1.4 sans-serif; text-align: left;
+}
+.slide h1 { margin: 0; font-size: 56px; text-decoration: underline; }
+.slide ul { margin: 0; padding: 0; list-style: none; }
+.slide ul li::before { content: "- "; }
+
+/* A web page capture, filling the card. Marks are placed over it in percent of the screen. */
+.slideShot { background: #fff; }
+.slideShot img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.slideShot .mark { position: absolute; }
+
+/* The OS drawings: a desktop with windows, buttons and text in plain shapes. No logos or icons. */
+.slideDesktop { background: #5b7fa6; font: 400 22px/1.4 sans-serif; color: #1a1a1a; }
+.osWindow { position: relative; background: #f2f2f2; border-radius: 12px; box-shadow: 0 12px 40px rgb(0 0 0 / 0.35); }
+.osWindow h2 { margin: 0 0 12px; font-size: 26px; }
+.osBar { display: flex; gap: 8px; padding: 12px 16px; border-bottom: 1px solid #ccc; }
+.osBar span { width: 14px; height: 14px; border-radius: 50%; background: #c8c8c8; }
+.osBody { padding: 24px 32px; }
+.osButtons { display: flex; gap: 12px; justify-content: flex-end; margin-top: 24px; }
+.osButton { padding: 6px 22px; border-radius: 8px; background: #fff; border: 1px solid #b8b8b8; }
+.osButton.primary { background: #2a6fdb; border-color: #2a6fdb; color: #fff; }
+.osLink { color: #2a6fdb; text-decoration: underline; }
+.osIcon { display: inline-block; width: 72px; height: 72px; border-radius: 16px; background: #21c8c8; }
+.osFile { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 150px; text-align: center; }
+.osFolder { width: 96px; height: 72px; border-radius: 6px; background: #f2c14e; }
+.osMenu { position: absolute; background: #f7f7f7; border-radius: 8px; box-shadow: 0 8px 24px rgb(0 0 0 / 0.3); padding: 6px 0; }
+.osMenu div { padding: 4px 24px; }
+.osMenuBar { position: absolute; top: 0; left: 0; right: 0; height: 32px; display: flex; align-items: center; gap: 24px;
+  padding: 0 16px; background: rgb(255 255 255 / 0.85); font-size: 18px; }
+.osDots { display: inline-block; width: 20px; height: 20px; border-radius: 50%; background: #1a1a1a; }
+/* Windows' blue SmartScreen box and black console. */
+.winBlue { background: #0a5bb5; color: #fff; border-radius: 0; }
+.winBlue .osButton { border-radius: 0; background: transparent; border: 2px solid #fff; color: #fff; }
+.winConsole { background: #0c0c0c; color: #ccc; font: 20px/1.5 monospace; border-radius: 0; }
+
+/* A red box that draws on around what to press, `--mark-delay` seconds after the slide shows. */
+.mark { position: relative; }
+.mark::after {
+  content: ""; position: absolute; inset: -10px; border: 6px solid #e00000; border-radius: 10px;
+  animation: markOn 600ms ease-out var(--mark-delay, 1s) both;
+}
+@keyframes markOn { from { clip-path: inset(0 100% 100% 0); } to { clip-path: inset(0 0 0 0); } }
+/* In a thin menu bar or a tight menu, a smaller box keeps clear of the neighbours. */
+.osMenuBar .mark::after { inset: -4px -6px; border-width: 4px; }
+.osMenu .mark::after { inset: -2px 0; border-width: 4px; }
+/* Drawn at a size that reads on a laptop screen. */
+.slideDesktop > * { zoom: 1.5; }
+
+/* A capture shrunk to sit above the URL band, so the band covers none of it. */
+.slideShot:has(.shotFrame) { justify-content: flex-start; gap: 0; }
+.shotFrame { position: relative; flex: 1; aspect-ratio: 16 / 9; }
+/* A web address on a slide. */
+.slideUrl {
+  align-self: stretch; padding: 16px;
+  background: rgb(0 0 0 / 0.8); color: #fff; font: 600 40px/1.2 sans-serif; text-align: center;
+}
+.slideLink { font-size: 28px; overflow-wrap: anywhere; }
+
+/* The setup dialog opens above a card that is up while the page reloads. Hide it until the card fades: by then
+   steps.ts has shown the card again, above it. */
+html:has(#videoTitle[style*="display: flex"]:not([style*="videoFadeOut"])) #firstRunSetupDialog,
+html:has(#videoTitle[style*="display: flex"]:not([style*="videoFadeOut"])) #firstRunSetupDialog::backdrop {
+  visibility: hidden;
+}

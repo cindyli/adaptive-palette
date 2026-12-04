@@ -7,6 +7,9 @@ after the UI changes.
 
 Each video teaches one feature in under 6 minutes.
 
+Each video has a code: `U` for AAC users or `S` for support people, then its number below, such as `S1`. Its
+files start with it, such as `S1 - install.en.mp4`.
+
 AAC users:
 
 | # | Video | Status |
@@ -26,14 +29,13 @@ Support people:
 
 | # | Video | Status |
 | --- | --- | --- |
-| 1 | Installing the Desktop Version | Narration drafted |
-| 2 | First-Run Setup, and When the AI Is Off | Not started |
-| 3 | Settings Overview | Not started |
-| 4 | Switch Access and Keyboard Shortcuts | Not started |
-| 5 | Changing the Language | Not started |
-| 6 | About Me | Same video as AAC users 9 |
-| 7 | Your Data | Same video as AAC users 10 |
-| 8 | Updating and Uninstalling | Not started |
+| 1 | Installing the Desktop Version | Recorded |
+| 2 | Settings Overview | Not started |
+| 3 | Switch Access and Keyboard Shortcuts | Not started |
+| 4 | Changing the Language | Not started |
+| 5 | About Me | Same video as AAC users 9 |
+| 6 | Your Data | Same video as AAC users 10 |
+| 7 | Updating and Uninstalling | Not started |
 
 ## Requirements
 
@@ -77,9 +79,9 @@ npm run video -- layout --lang en
 
 This writes to `videos/output/` (not committed):
 
-- `layout.en.mp4` — the video with narration
-- `layout.en.vtt` — captions
-- `layout.en.description.txt` — the YouTube description, with chapters
+- `U1 - layout.en.mp4` — the video with narration
+- `U1 - layout.en.vtt` — captions
+- `U1 - layout.en.description.txt` — the YouTube description, with chapters
 
 It also sets the video's date and commit in `versions.json`.
 
@@ -104,7 +106,8 @@ Watch the video and check that:
 ## Add a video
 
 1. Create `scripts/<name>/` with `steps.ts`, `narration.en.json`, `description.en.txt` and `stubs.json`. Copy
-   `scripts/layout/`. The runner puts the chapters in place of the `{{chapters}}` line in the description.
+   `scripts/layout/`. Export `code` from `steps.ts`, such as `export const code = "S2";`.
+   The runner puts the chapters in place of the `{{chapters}}` line in the description.
 2. Each step has an `id`; `narration.<lang>.json` has the text for every id.
 3. Give the first step `title: true` to show its narration as a title card, for at least 3 seconds. The video
    opens on it. Give `title` text to show that text on the card in place of the narration, which is still
@@ -170,6 +173,8 @@ Writing the narration:
 4. Name buttons and messages exactly as the screen shows them.
 5. Keep a video to at most 650 words of narration, about 6 minutes.
 6. The example person has a brother called Sam. Use only symbols on the standard chart.
+7. Don't end a video by naming the next one, in the narration, on a card or in the description. Each video stands
+   on its own.
 
 Making the screen look like real use:
 
@@ -184,7 +189,7 @@ Making the screen look like real use:
 Timing the marks to the narration:
 
 1. Waits in an action count from when the step's narration starts. Find when a phrase is spoken from the
-   recording, with `ffmpeg -i videos/output/<name>.en.mp4 -af silencedetect=noise=-30dB:d=0.3 -f null -`,
+   recording, with `ffmpeg -i "videos/output/<code> - <name>.en.mp4" -af silencedetect=noise=-30dB:d=0.3 -f null -`,
    then set the wait so the mark lands as the phrase is said.
 2. Clicks take time (about 3 seconds in the drawn style), so count them in the waits that follow.
 
@@ -197,7 +202,7 @@ Pitfalls:
    the whole video at once, and frames 0.1 seconds apart show whether a mark draws on or flashes:
 
    ```bash
-   ffmpeg -i videos/output/layout.en.mp4 -vf "fps=1/2,scale=480:-1,tile=4x4" sheet_%02d.png
+   ffmpeg -i "videos/output/U1 - layout.en.mp4" -vf "fps=1/2,scale=480:-1,tile=4x4" sheet_%02d.png
    ```
 
    Put the frames outside the repo.

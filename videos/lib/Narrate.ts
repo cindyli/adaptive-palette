@@ -21,7 +21,11 @@ const SCRIPT = path.join(import.meta.dirname, "kokoro.py");
  * `sayAs` respells words the voice says wrong. Only the speech changes: captions keep the written word.
  */
 export const VOICES: Record<string, { voice: string, lang: string, sayAs?: Record<string, string> }> = {
-  en: { voice: "af_heart", lang: "en-us", sayAs: { OCAD: "Oh-cad" } }
+  en: {
+    voice: "af_heart",
+    lang: "en-us",
+    sayAs: { OCAD: "Oh-cad", "13.5": "thirteen point five", "adaptive-palette.pages.dev": "adaptive palette dot pages dot dev" }
+  }
 };
 /** Seconds of silence after each sentence, so ideas stay apart. */
 const SENTENCE_PAUSE = "0.6";

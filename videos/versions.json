@@ -12,5 +12,12 @@
       "commit": "4f5d259-dirty",
       "youtube": ""
     }
+  },
+  "install": {
+    "en": {
+      "recorded": "2026-12-04",
+      "commit": "969e3cf-dirty",
+      "youtube": ""
+    }
   }
 }
