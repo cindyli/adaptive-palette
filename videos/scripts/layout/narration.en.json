@@ -27,7 +27,7 @@
   "add-in": "and insert the word in.",
   "delete": "The delete button removes the word to the left of the cursor from the message window.",
   "delete-all": "The delete all button removes all words in the message window.",
-  "closing-users": "For more, watch these videos. For AAC users: Using Two Switches. Word Suggestions. Make Sentences. Message Style. Indicators and Modifiers. Add Symbol to Message. Compose a New Word. About Me. Your Data.",
-  "closing-support": "For support people: Installing the Desktop Version. First-Run Setup, and When the AI Is Off. Settings Overview. Switch Access and Keyboard Shortcuts. Changing the Language. About Me, and Your Data, the same as for AAC users. Updating and Uninstalling.",
+  "closing-users": "For more, watch these videos. For AAC users: Using Two Switches. Word Suggestions. Make Sentences. Msg Style. Indicators and Modifiers. Add Symbol to Message. Compose a New Word. About Me. Your Data.",
+  "closing-support": "For support people: Installing the Desktop Version. Settings Overview. Switch Access and Keyboard Shortcuts. Changing the Language. About Me, and Your Data, the same as for AAC users. Updating and Uninstalling.",
   "credits": "Funded in part by a grant from IDEA, the New Frontiers in Research Fund and the Government of Canada. Developed by OCAD University and the Inclusive Design Research Centre."
 }

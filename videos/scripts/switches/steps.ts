@@ -79,7 +79,7 @@ export const steps: Step[] = [
   {
     id: "to-person",
     action: async (page) => {
-      await page.waitForTimeout(2200);  // "Keep pressing Move"
+      await page.waitForTimeout(2600);  // "Keep pressing Move"
       await moveTo(page, PERSON_FOLDER);
     }
   },
@@ -90,7 +90,7 @@ export const steps: Step[] = [
     id: "wrong-row",
     chapter: "Wrong row?",
     action: async (page) => {
-      await page.waitForTimeout(2500);  // "press Select here"
+      await page.waitForTimeout(2900);  // "press Select here"
       await press(page, "select");
     }
   },
@@ -99,14 +99,14 @@ export const steps: Step[] = [
     action: async (page) => {
       await moveTo(page, EXIT_ROW);
       await arrow(page, SCAN_OUTLINE);
-      await page.waitForTimeout(2700);  // "Press Select."
+      await page.waitForTimeout(4450);  // "Press Select."
       await press(page, "select");
     }
   },
   {
     id: "next-row",
     action: async (page) => {
-      await page.waitForTimeout(2200);  // "Press Move"
+      await page.waitForTimeout(2700);  // "Press Move"
       await moveTo(page, MY);
     }
   },
@@ -115,7 +115,7 @@ export const steps: Step[] = [
     action: async (page) => {
       await press(page, "select");
       await moveTo(page, MY);
-      await page.waitForTimeout(500);  // "Select adds it"
+      await page.waitForTimeout(1400);  // "Select adds it"
       await press(page, "select");
     }
   },
@@ -133,9 +133,9 @@ export const steps: Step[] = [
     id: "home",
     action: async (page) => {
       await press(page, "select");
-      await page.waitForTimeout(300);  // "move to Home"
+      await page.waitForTimeout(700);  // "move to Home"
       await moveTo(page, HOME);
-      await page.waitForTimeout(300);  // "select it"
+      await page.waitForTimeout(400);  // "select it"
       await press(page, "select");
     }
   },
@@ -152,7 +152,7 @@ export const steps: Step[] = [
     id: "feelings",
     chapter: "Wrong word?",
     action: async (page) => {
-      await page.waitForTimeout(700);  // So it opens at "Open it."
+      await page.waitForTimeout(1600);  // So it opens at "Open it."
       await choose(page, FEELINGS_FOLDER);
     }
   },
@@ -172,7 +172,7 @@ export const steps: Step[] = [
     id: "speak",
     chapter: "Say it",
     action: async (page) => {
-      await page.waitForTimeout(500);  // "Go to the row with your message"
+      await page.waitForTimeout(350);  // "Go to the row with your message"
       await choose(page, SPEAK);
     }
   },
@@ -182,7 +182,7 @@ export const steps: Step[] = [
     id: "box",
     action: async (page) => {
       // The ring starts on the close button. "the ring goes from one button to the next": to Change anyway.
-      await page.waitForTimeout(11300);
+      await page.waitForTimeout(13350);
       await press(page, "move");
     }
   },
@@ -191,7 +191,7 @@ export const steps: Step[] = [
     action: async (page) => {
       await page.waitForTimeout(300);  // "Press Move"
       await moveTo(page, KEEP_SENTENCES);
-      await page.waitForTimeout(1300);  // "and Select"
+      await page.waitForTimeout(1800);  // "and Select"
       await press(page, "select");
     }
   },

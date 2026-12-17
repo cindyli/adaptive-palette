@@ -115,9 +115,9 @@ export const steps: Step[] = [
   {
     id: "overview",
     action: async (page) => {
-      await page.waitForTimeout(3500);
+      await page.waitForTimeout(3300);
       await arrow(page, "#command-indicators", "Bliss strategies");
-      await page.waitForTimeout(5000);
+      await page.waitForTimeout(4600);
       await arrow(page, PREDICTIONS, "Word suggestions");
       await page.waitForTimeout(1300);
       await arrow(page, MAKE_SENTENCE, "Sentence suggestions");
@@ -135,9 +135,9 @@ export const steps: Step[] = [
     id: "folders",
     // "...such as food" then "...a fold in the top right corner". The box goes as the arrow comes, as in the reference.
     action: async (page) => {
-      await page.waitForTimeout(10800);
+      await page.waitForTimeout(11700);
       await highlight(page, FOOD);
-      await page.waitForTimeout(1600);
+      await page.waitForTimeout(700);
       await highlight(page);
       await drawArrow(page, FOOD, { corner: true });
     }
@@ -148,7 +148,7 @@ export const steps: Step[] = [
     // Go home at "...starting at the top", ready for the next step.
     action: async (page) => {
       await highlight(page, FOOD_VOCABULARY);
-      await page.waitForTimeout(2500);
+      await page.waitForTimeout(3500);
       await click(page, HOME);
     }
   },
@@ -156,11 +156,11 @@ export const steps: Step[] = [
     id: "top-row",
     // At each button's name.
     action: async (page) => {
-      await page.waitForTimeout(1000);
+      await page.waitForTimeout(900);
       await arrow(page, ADD_SYMBOL);
-      await page.waitForTimeout(1900);
+      await page.waitForTimeout(1500);
       await arrow(page, SETTINGS);
-      await page.waitForTimeout(1100);
+      await page.waitForTimeout(900);
       await arrow(page, ABOUT_ME);
     }
   },
@@ -173,7 +173,7 @@ export const steps: Step[] = [
       await page.waitForTimeout(1000);
       await click(page, FOOD);
       // Click hamburger at "When I click".
-      await page.waitForTimeout(7000);
+      await page.waitForTimeout(7600);
       await click(page, HAMBURGER, { box: true });
       await drawArrow(page, CARET_SYMBOL, { from: HAMBURGER });
     },
@@ -186,7 +186,7 @@ export const steps: Step[] = [
       await page.locator(DELETE_ALL).click();
       await page.locator(HOME).click();
       await highlight(page, BACK);
-      await page.waitForTimeout(6000);
+      await page.waitForTimeout(5500);
     },
     // The runner draws a step's `highlight` after its action, and with none it removes the highlight.
     highlight: HOME
@@ -195,9 +195,9 @@ export const steps: Step[] = [
     id: "speak",
     action: async (page) => {
       await highlight(page);  // Clear Home while the narration starts.
-      await page.waitForTimeout(3800);
+      await page.waitForTimeout(4300);
       await highlight(page, SPEAK);
-      await page.waitForTimeout(6000);
+      await page.waitForTimeout(6400);
     },
     highlight: MAKE_SENTENCE
   },

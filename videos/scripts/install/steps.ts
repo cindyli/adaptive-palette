@@ -140,7 +140,7 @@ export const steps: Step[] = [
     id: "desktop",
     // "Its AI runs on this computer".
     action: async (page) => {
-      await page.waitForTimeout(3000);
+      await page.waitForTimeout(3900);
       await arrow(page, PREDICTIONS, "Word suggestions");
       await page.waitForTimeout(1500);
       await arrow(page, MAKE_SENTENCE, "Sentence suggestions");
@@ -172,7 +172,7 @@ export const steps: Step[] = [
     // In an action, so the box is drawn after the banner is gone and the app is full size.
     action: async (page) => {
       await highlight(page, SETUP_DIALOG);
-      await page.waitForTimeout(7800);  // "Choose Download"
+      await page.waitForTimeout(8850);  // "Choose Download"
       await click(page, DOWNLOAD, { box: true });
       await hidePointer(page);  // So it does not cover the progress bar.
     }
@@ -227,7 +227,7 @@ export const steps: Step[] = [
     id: "ai-off",
     // With no model, the palette leaves out the Make Sentences button; the word suggestions still work.
     action: async (page) => {
-      await page.waitForTimeout(3200);  // "Word suggestions"
+      await page.waitForTimeout(4200);  // "Word suggestions"
       await arrow(page, PREDICTIONS);
       await click(page, FIRST_WORD);
     }

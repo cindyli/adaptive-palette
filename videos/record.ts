@@ -71,12 +71,11 @@ const PORT = 3100;
 // to `OUTPUT_SIZE`, since Playwright records CSS pixels and ignores `deviceScaleFactor`.
 const SIZE = { width: 1280, height: 720 };
 const OUTPUT_SIZE = "1920:1080";
-const PAUSE_SECONDS = 1.5;
+const PAUSE_SECONDS = 2.5;
 // A longer pause before a new chapter marks the change of topic.
-const CHAPTER_PAUSE_SECONDS = 2.5;
+const CHAPTER_PAUSE_SECONDS = 4;
 const TITLE_SECONDS = 3;
 const TOOLS: Record<string, string> = {
-  say: "`say` comes with macOS; record on a Mac.",
   ffmpeg: "Install it with `brew install ffmpeg`.",
   ffprobe: "It comes with ffmpeg: `brew install ffmpeg`."
 };

@@ -1,6 +1,6 @@
 /**
  * Text to speech. The only place that calls a speech engine, so changing the voice or the engine
- * changes this file (and `kokoro.py`) only.
+ * changes this file (and `edgeTts.py`) only.
  */
 import { execFile } from "node:child_process";
 import { existsSync } from "node:fs";
@@ -10,25 +10,27 @@ import { promisify } from "node:util";
 
 const run = promisify(execFile);
 
-/** Where the Kokoro Python environment and model files are installed (see the README). */
-const KOKORO_DIR = path.join(homedir(), ".cache", "adaptive-palette-kokoro");
-const PYTHON = path.join(KOKORO_DIR, "venv", "bin", "python");
-const SCRIPT = path.join(import.meta.dirname, "kokoro.py");
+/** Where the Python environment for edge-tts is installed (see the README). */
+const TTS_DIR = path.join(homedir(), ".cache", "adaptive-palette-tts");
+const PYTHON = path.join(TTS_DIR, "venv", "bin", "python");
+const SCRIPT = path.join(import.meta.dirname, "edgeTts.py");
 
 /**
- * The Kokoro voice and pronunciation language for each narration language. A fixed voice keeps
- * recordings the same. Voices are listed at https://huggingface.co/hexgrad/Kokoro-82M/blob/main/VOICES.md.
- * `sayAs` respells words the voice says wrong. Only the speech changes: captions keep the written word.
+ * The Edge voice for each narration language. A fixed voice keeps recordings the same. List the voices with
+ * `edge-tts --list-voices`. `sayAs` respells words the voice says wrong. Only the speech changes: captions keep
+ * the written word.
  */
-export const VOICES: Record<string, { voice: string, lang: string, sayAs?: Record<string, string> }> = {
+export const VOICES: Record<string, { voice: string, sayAs?: Record<string, string> }> = {
   en: {
-    voice: "af_heart",
-    lang: "en-us",
-    sayAs: { OCAD: "Oh-cad", "13.5": "thirteen point five", "adaptive-palette.pages.dev": "adaptive palette dot pages dot dev" }
+    voice: "en-US-JennyNeural",
+    sayAs: { OCAD: "Oh-cad", "Msg Style": "Message Style", "13.5": "thirteen point five", "adaptive-palette.pages.dev": "adaptive palette dot pages dot dev" }
   }
 };
-/** Seconds of silence after each sentence, so ideas stay apart. */
-const SENTENCE_PAUSE = "0.6";
+/** Slower than the voice's normal pace, so the narration is easy to follow. */
+const RATE = "-10%";
+/** Seconds of silence after a comma or colon, and after a sentence, so ideas stay apart. */
+const PHRASE_PAUSE = "0.35";
+const SENTENCE_PAUSE = "1.2";
 
 /**
  * Speak `text` into an audio file.
@@ -43,11 +45,11 @@ export async function narrate (text: string, lang: string, outFile: string): Pro
     throw new Error(`No voice for language "${lang}". Add one to VOICES in videos/lib/Narrate.ts.`);
   }
   if (!existsSync(PYTHON)) {
-    throw new Error(`Kokoro is not installed in ${KOKORO_DIR}. See "Requirements" in videos/README.md.`);
+    throw new Error(`edge-tts is not installed in ${TTS_DIR}. See "Requirements" in videos/README.md.`);
   }
   const spoken = Object.entries(voice.sayAs ?? {})
     .reduce((said, [word, respelt]) => said.replaceAll(word, respelt), text);
-  await run(PYTHON, ["-I", SCRIPT, KOKORO_DIR, voice.voice, voice.lang, SENTENCE_PAUSE, outFile, spoken]);
+  await run(PYTHON, ["-I", SCRIPT, voice.voice, RATE, PHRASE_PAUSE, SENTENCE_PAUSE, outFile, spoken]);
   const { stdout } = await run("ffprobe", [
     "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", outFile
   ]);

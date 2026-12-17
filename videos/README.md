@@ -14,7 +14,7 @@ AAC users:
 
 | # | Video | Status |
 | --- | --- | --- |
-| 1 | Welcome and Palette Layout (`layout`) | Recorded. Its closing list must be re-recorded to match these playlists |
+| 1 | Welcome and Palette Layout (`layout`) | Recorded |
 | 2 | Using Two Switches (`switches`) | Recorded |
 | 3 | Word Suggestions | Not started |
 | 4 | Make Sentences | Narration drafted |
@@ -40,16 +40,13 @@ Support people:
 ## Requirements
 
 1. A Mac.
-2. Kokoro, a free voice model that runs on your computer, for the narration. Install it once:
+2. edge-tts, for the narration. It speaks with Microsoft Edge's Jenny voice through the online service
+   behind Edge's Read Aloud, so recording needs internet access. Install it once:
 
    ```bash
-   brew install espeak-ng   # pronunciation; the copy Kokoro bundles fails on Intel Macs
-   K=~/.cache/adaptive-palette-kokoro
-   mkdir -p $K && cd $K
-   python3.11 -m venv venv   # Python 3.10 to 3.13; Intel Macs have no onnxruntime for 3.14
-   venv/bin/pip install kokoro-onnx soundfile
-   curl -LO https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx
-   curl -LO https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin
+   T=~/.cache/adaptive-palette-tts
+   mkdir -p $T && python3 -m venv $T/venv
+   $T/venv/bin/pip install edge-tts soundfile numpy
    ```
 
 3. ffmpeg and ffprobe. Install them one of two ways:
@@ -209,8 +206,8 @@ Pitfalls:
 
 ## Add a language
 
-1. Add a Kokoro voice and its pronunciation language to `VOICES` in `lib/Narrate.ts`. The voices are
-   listed at <https://huggingface.co/hexgrad/Kokoro-82M/blob/main/VOICES.md>. Put any word the voice says
-   wrong in its `sayAs`, respelt; the captions keep the written word.
+1. Add an Edge voice to `VOICES` in `lib/Narrate.ts`. List the voices with
+   `~/.cache/adaptive-palette-tts/venv/bin/edge-tts --list-voices`. Put any word the voice says wrong in
+   its `sayAs`, respelt; the captions keep the written word.
 2. Add `narration.<lang>.json` and `description.<lang>.txt` to each video, and `assets/credits.<lang>.html`.
 3. Record with `--lang <lang>`.
