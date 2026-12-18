@@ -9,7 +9,7 @@
   "switches": {
     "en": {
       "recorded": "2026-12-18",
-      "commit": "9d2525c-dirty",
+      "commit": "654775a-dirty",
       "youtube": ""
     }
   },
@@ -38,6 +38,20 @@
     "en": {
       "recorded": "2026-12-18",
       "commit": "9d2525c-dirty",
+      "youtube": ""
+    }
+  },
+  "compose-word": {
+    "en": {
+      "recorded": "2026-12-18",
+      "commit": "654775a-dirty",
+      "youtube": ""
+    }
+  },
+  "about-me": {
+    "en": {
+      "recorded": "2026-12-18",
+      "commit": "654775a-dirty",
       "youtube": ""
     }
   }

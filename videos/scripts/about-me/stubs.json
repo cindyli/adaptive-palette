@@ -1,0 +1,30 @@
+{
+  "models": [
+    "gemma4:12b"
+  ],
+  "chat": [
+    {
+      "match": "You help keep a short profile",
+      "reply": "Preferences: likes music\nFamily: has a pet",
+      "delayMs": 3000
+    },
+    {
+      "match": "predict the next word",
+      "reply": ""
+    },
+    {
+      "match": "What you know about the user: Family: has a brother named Sam",
+      "reply": "1. I want to go for a walk with Sam.\n2. Can Sam and I go for a walk?",
+      "delayMs": 3000
+    },
+    {
+      "match": "Telegraphic message: I, me want walk brother",
+      "reply": "1. I want to go for a walk with my brother.\n2. Can my brother and I go for a walk?",
+      "delayMs": 3000
+    },
+    {
+      "match": "You are a communication assistant for someone using a Bliss-symbol AAC device",
+      "reply": ""
+    }
+  ]
+}

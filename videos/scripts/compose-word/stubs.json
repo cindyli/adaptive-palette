@@ -1,0 +1,25 @@
+{
+  "models": [
+    "gemma4:12b"
+  ],
+  "chat": [
+    {
+      "match": "Parts, in order: garden + animal",
+      "reply": "zoo\nanimal park\nwildlife park",
+      "delayMs": 3000
+    },
+    {
+      "match": "Parts, in order: woman + giving + knowledge",
+      "reply": "female teacher\nwoman teacher\nlady teacher",
+      "delayMs": 1000
+    },
+    {
+      "match": "predict the next word",
+      "reply": ""
+    },
+    {
+      "match": "You are a communication assistant for someone using a Bliss-symbol AAC device",
+      "reply": ""
+    }
+  ]
+}

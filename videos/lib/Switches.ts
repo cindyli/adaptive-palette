@@ -46,18 +46,18 @@ const SWITCHES_CSS = `
   .videoGoalWord svg { height: 100%; width: auto; }
   .videoGoalWord.videoGoalDone::after { content: "✓"; position: absolute; top: -6px; right: -10px;
     font: bold 26px/1 sans-serif; color: #3ddc84; }
+  /* A band with only the goal, for a video without switches: the goal in the middle. */
+  #videoSwitches:not(:has(.videoSwitch)) .videoGoal { position: static; }
 `;
 
-/**
- * Draw the two switches in a band along the bottom of the screen, above the app and any open box, and make the app
- * shorter to fit above the band.
- */
-export async function showSwitches (page: Page): Promise<void> {
-  await page.evaluate(({ css, band }) => {
+/** Draw the band along the bottom of the screen with `content`, and make the app shorter to fit above it. */
+async function addBand (page: Page, content: string): Promise<void> {
+  await page.evaluate(({ css, band, html }) => {
     if (document.getElementById("videoSwitches")) {
       return;
     }
     const style = document.createElement("style");
+    style.id = "videoSwitchesStyle";
     // In a stylesheet, not the body's style, which the recorder clears each step. Not zoom: switch scanning places
     // its outline from screen positions, which a zoomed body would scale a second time.
     style.textContent = `${css}
@@ -66,12 +66,20 @@ export async function showSwitches (page: Page): Promise<void> {
     const holder = document.createElement("div");
     holder.id = "videoSwitches";
     holder.popover = "manual";
-    holder.innerHTML = [["move", "Move"], ["select", "Select"]].map(([key, label]) =>
-      `<div class="videoSwitch" data-switch="${key}"><div class="videoSwitchButton"></div><span>${label}</span></div>`
-    ).join("");
+    holder.innerHTML = html;
     document.documentElement.append(holder);
     holder.showPopover();
-  }, { css: SWITCHES_CSS, band: BAND_PX });
+  }, { css: SWITCHES_CSS, band: BAND_PX, html: content });
+}
+
+/**
+ * Draw the two switches in a band along the bottom of the screen, above the app and any open box, and make the app
+ * shorter to fit above the band.
+ */
+export async function showSwitches (page: Page): Promise<void> {
+  await addBand(page, [["move", "Move"], ["select", "Select"]].map(([key, label]) =>
+    `<div class="videoSwitch" data-switch="${key}"><div class="videoSwitchButton"></div><span>${label}</span></div>`
+  ).join(""));
 }
 
 /** Press one switch: light its picture and send its key, then wait for the next press. */
@@ -140,7 +148,8 @@ export async function choose (page: Page, selector: string): Promise<void> {
 
 /** A word of the message a video builds: its Bliss composition and its English label. */
 export interface GoalWord {
-  composition: number;
+  /** A Bliss id, or a composition such as `[392, "/", 122]` for a word built from characters. */
+  composition: number | (number | string)[];
   label: string;
 }
 
@@ -149,24 +158,30 @@ const SVG_UTILS = "/src/client/utils/SvgUtils.ts";
 
 /**
  * Draw a Bliss symbol into each empty element with `data-bliss="<composition>"`, such as on a slide, with the app's
- * own builder.
+ * own builder. The composition is an id, or JSON such as `[392,"/",122]`.
  */
 export async function fillBlissSymbols (page: Page): Promise<void> {
   await page.evaluate(async (url) => {
-    const { getSvgElement } = await import(url) as { getSvgElement: (composition: number) => SVGElement };
+    const { getSvgElement } = await import(url) as {
+      getSvgElement: (composition: number | (number | string)[]) => SVGElement
+    };
     for (const holder of document.querySelectorAll<HTMLElement>("[data-bliss]:empty")) {
-      holder.append(getSvgElement(Number(holder.dataset.bliss)));
+      holder.append(getSvgElement(JSON.parse(holder.dataset.bliss!) as number | (number | string)[]));
     }
   }, SVG_UTILS);
 }
 
-/** Show `words` in Bliss with their labels at the left of the switch band. Call after `showSwitches`. */
+/**
+ * Show `words` in Bliss with their labels in the band along the bottom: at the left of the switches, or alone in a
+ * band of its own when the video has no switches.
+ */
 export async function showGoal (page: Page, words: GoalWord[]): Promise<void> {
+  await addBand(page, "");
   await page.evaluate((goal) => {
     const strip = document.createElement("div");
     strip.className = "videoGoal";
     strip.innerHTML = goal.map(({ composition, label }) =>
-      `<div class="videoGoalWord"><span data-bliss="${composition}"></span>${label}</div>`
+      `<div class="videoGoalWord"><span data-bliss='${JSON.stringify(composition)}'></span>${label}</div>`
     ).join("");
     document.getElementById("videoSwitches")!.append(strip);
   }, words);
@@ -180,7 +195,14 @@ export async function markGoalDone (page: Page, index: number): Promise<void> {
   }, index);
 }
 
-/** Remove the goal strip. */
+/** Remove the goal strip, and its band when the band has no switches, so the app is full height again. */
 export async function hideGoal (page: Page): Promise<void> {
-  await page.evaluate(() => document.querySelector(".videoGoal")?.remove());
+  await page.evaluate(() => {
+    document.querySelector(".videoGoal")?.remove();
+    const band = document.getElementById("videoSwitches");
+    if (band && !band.querySelector(".videoSwitch")) {
+      band.remove();
+      document.getElementById("videoSwitchesStyle")?.remove();
+    }
+  });
 }

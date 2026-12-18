@@ -1,0 +1,20 @@
+<style>
+  .goalSlide { display: flex; flex-direction: column; align-items: center; gap: 48px; }
+  .goalSlide p { margin: 0; font-size: 40px; }
+  .goalWords { display: flex; gap: 64px; }
+  .goalWord { display: flex; flex-direction: column; align-items: center; gap: 16px; font-size: 44px; }
+  .goalWord [data-bliss] { display: flex; height: 200px; }
+  /* The app caps every svg at 4rem. */
+  .goalWord svg { height: 100%; width: auto; max-height: none; }
+  .goalNew { color: #c00; }
+</style>
+<div class="goalSlide">
+  <p>You want to say:</p>
+  <div class="goalWords">
+    <div class="goalWord"><span data-bliss="2320"></span>Saturday</div>
+    <div class="goalWord"><span data-bliss="1840"></span>I</div>
+    <div class="goalWord"><span data-bliss="2705"></span>want</div>
+    <div class="goalWord goalNew"><span data-bliss='[344,"/",122]'></span>zoo</div>
+    <div class="goalWord"><span data-bliss="1344"></span>brother</div>
+  </div>
+</div>

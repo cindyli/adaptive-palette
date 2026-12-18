@@ -87,6 +87,7 @@ export function SymbolEntryToolbar (): VNode {
       ${showAboutMe && html`
         <button
           type="button"
+          id="about-me-button"
           class="btn-command"
           aria-haspopup="dialog"
           onClick=${open("aboutMe")}>${t("toolbarAboutMe")}</button>

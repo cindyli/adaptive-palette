@@ -1,0 +1,15 @@
+How to make a new Bliss word in Adaptive Palette when your palette doesn't have it. Build it from words you have, name it, use it in a message, and save it to your palette for next time.
+
+In this video:
+• Building zoo from garden and animal with Compose new word
+• Naming the new word, with names suggested by AI
+• Using the new word in a message
+• Saving it to a palette, so it's one choice next time
+• Split, Combine marker, Space and Comma
+
+AI names need the desktop version: https://github.com/inclusive-design/adaptive-palette/blob/main/docs/Deployment.md
+
+This research project has been funded by IDEA, NFRF and the Government of Canada. Developed by OCAD University and the Inclusive Design Research Centre.
+
+Chapters
+{{chapters}}

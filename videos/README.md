@@ -20,8 +20,8 @@ AAC users:
 | 4 | Make Sentences (`sentences`) | Recorded |
 | 5 | Msg Style | Not started |
 | 6 | Bliss Strategy: Indicators and Modifiers (`indicators-modifiers`) | Recorded |
-| 7 | Compose a New Word | Not started |
-| 8 | About Me | Not started |
+| 7 | Compose a New Word (`compose-word`) | Recorded |
+| 8 | About Me (`about-me`) | Recorded |
 | 9 | Your Data | Not started |
 
 Support people:
@@ -172,6 +172,7 @@ From reviewer feedback. They apply to every video.
    reviewer's description.
 3. When a video builds a message, show the target message in Bliss on screen, at least when it is introduced. A
    long build keeps it on screen. `scripts/switches/` shows it in the switch band with `showGoal`.
+   Without switches, `showGoal` draws it in a band of its own, as `scripts/compose-word/` does.
 4. Point with an arrow at anything the narration names by place, such as "in the second row" or "in the person
    folder". Viewers who have to search the screen lose the audio.
 5. Say exactly what to do: which row by number, which cell, and which switch or button. Say "Press Select to move

@@ -201,13 +201,15 @@ export async function showCard (page: Page, html: string): Promise<void> {
   }, html);
 }
 
-/** Wait for `selector` to be visible; the error names the selector so the runner can name the step. */
+/** Wait for `selector` to be visible and scroll it into view; the error names the selector so the runner can name the step. */
 async function waitForTarget (page: Page, selector: string): Promise<void> {
   try {
     await page.locator(selector).first().waitFor({ state: "visible", timeout: TARGET_TIMEOUT_MS });
   } catch {
     throw new Error(`no visible element matches ${selector}`);
   }
+  // A target below a dialog's scroll area would be boxed or clicked off screen.
+  await page.locator(selector).first().scrollIntoViewIfNeeded();
 }
 
 /** The box around every visible match of `selector`, or none. A hidden match has an empty rect at 0,0. */
@@ -289,7 +291,8 @@ async function drawBox (page: Page, selector?: string): Promise<void> {
 
 /**
  * Stop the last watch, then, given `selector`, remove the highlight once no visible element matches it, as when a
- * status message goes away. Without this, the box stays around empty space until the next step moves it.
+ * status message goes away. Without this, the box stays around empty space until the next step moves it. While the
+ * target stays, a drawn box moves with it.
  */
 async function watchTarget (page: Page, selector?: string): Promise<void> {
   await page.evaluate((target) => {
@@ -309,6 +312,24 @@ async function watchTarget (page: Page, selector?: string): Promise<void> {
         observer.disconnect();
         document.querySelectorAll(".videoBox").forEach((element) => element.remove());
         document.getElementById("videoHighlight")!.style.display = "none";
+        return;
+      }
+      // Move a drawn box with its target, as when a dialog grows and its title moves up. Same box as `boxPath`.
+      const box = document.querySelector(".videoBox");
+      if (box) {
+        const rects = [...document.querySelectorAll(target)]
+          .map((element) => element.getBoundingClientRect())
+          .filter((rect) => rect.width > 0 && rect.height > 0);
+        const pad = 4;
+        const left = Math.min(...rects.map((rect) => rect.left)) - pad;
+        const top = Math.min(...rects.map((rect) => rect.top)) - pad;
+        const right = Math.max(...rects.map((rect) => rect.right)) + pad;
+        const bottom = Math.max(...rects.map((rect) => rect.bottom)) + pad;
+        const path = `M${left} ${top}H${right}V${bottom}H${left}Z`;
+        // Only on a change: setting it is a mutation too, which would call this again.
+        if (box.getAttribute("d") !== path) {
+          box.setAttribute("d", path);
+        }
       }
     });
     observer.observe(document.body, { childList: true, subtree: true, attributes: true });
@@ -454,6 +475,13 @@ export async function hideBanner (page: Page): Promise<void> {
     document.getElementById("videoBanner")!.style.display = "none";
     document.documentElement.style.paddingTop = "";
     Object.assign(document.body.style, { zoom: "", height: "" });
+  });
+}
+
+/** Hide the pointer where the control under it changes, so it never points at the wrong one. The next click brings it back. */
+export async function hidePointer (page: Page): Promise<void> {
+  await page.evaluate(() => {
+    document.getElementById("videoPointer")!.style.display = "none";
   });
 }
 

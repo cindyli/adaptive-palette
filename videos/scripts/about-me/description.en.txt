@@ -1,0 +1,15 @@
+How to use About Me in Adaptive Palette. About Me keeps short facts about you, so Make Sentences and word suggestions sound more like you. Someone helping you can read it to you and type for you, but you decide what goes in. It uses AI, so it is only in the desktop version.
+
+In this video:
+• Why About Me: sentences that say Sam, not "my brother"
+• Adding a note about you, with a helper
+• Suggest updates: Accept what's true, Reject what isn't
+• Changing your mind with Add back, and Delete
+• About Me stays on your computer
+
+Install the desktop version: https://github.com/inclusive-design/adaptive-palette/blob/main/docs/Deployment.md
+
+This research project has been funded by IDEA, NFRF and the Government of Canada. Developed by OCAD University and the Inclusive Design Research Centre.
+
+Chapters
+{{chapters}}
