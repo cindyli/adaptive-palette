@@ -16,8 +16,8 @@ AAC users:
 | --- | --- | --- |
 | 1 | Welcome and Palette Layout (`layout`) | Recorded |
 | 2 | Using Two Switches (`switches`) | Recorded |
-| 3 | Word Suggestions | Not started |
-| 4 | Make Sentences | Narration drafted |
+| 3 | Word Suggestions (`suggestions`) | Recorded |
+| 4 | Make Sentences (`sentences`) | Recorded |
 | 5 | Msg Style | Not started |
 | 6 | Indicators and Modifiers | Not started |
 | 7 | Add Symbol to Message | Not started |
@@ -157,6 +157,10 @@ When writing the steps:
    dims them while a helper types. `moveTo(page, selector)` presses Move until the scan is on the target, or on the exit
    stop with `EXIT_ROW`; `choose` goes to a cell's row, then the cell, and selects it. Name targets, never press counts,
    so a changed layout fails the recording rather than choosing the wrong cell.
+10. To let the viewer hear what the app says, as when choosing Speak or a sentence, click with
+    `clickAndHear(page, selector)` from `lib/AppSpeech.ts`. It waits for the step's narration to end, clicks, voices
+    the app's speech with a second voice, captions it as `[Adaptive Palette] …`, and holds the step until it is said.
+    A plain `click` stays silent.
 
 ## Lessons from making video
 
@@ -206,7 +210,8 @@ Pitfalls:
 
 ## Add a language
 
-1. Add an Edge voice to `VOICES` in `lib/Narrate.ts`. List the voices with
+1. Add an Edge voice for the narrator, and a different one as `appVoice` for what the app says, to `VOICES` in
+   `lib/Narrate.ts`. List the voices with
    `~/.cache/adaptive-palette-tts/venv/bin/edge-tts --list-voices`. Put any word the voice says wrong in
    its `sayAs`, respelt; the captions keep the written word.
 2. Add `narration.<lang>.json` and `description.<lang>.txt` to each video, and `assets/credits.<lang>.html`.

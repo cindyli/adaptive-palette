@@ -4,7 +4,8 @@
  * 1. Speak each step's narration into a clip and measure it.
  * 2. Start the dev server and open the app in Chromium at 1280×720, recording, with Ollama stubbed.
  * 3. Run each step and hold it for its clip plus a pause, longer before a new chapter.
- * 4. Scale the recording to 1920×1080 and combine it with the clips, each at its step's start.
+ * 4. Scale the recording to 1920×1080 and combine it with the clips, each at its step's start,
+ *    and with the app's speech, voiced by `clickAndHear`.
  * 5. Write the captions and the YouTube description with its chapters, and record the version.
  *
  * Everything is made in a temporary folder and copied to `videos/output/` only when every step
@@ -20,6 +21,7 @@ import { createServer } from "vite";
 import {
   type OverlayStyle, clearOverlay, hideBanner, highlight, installOverlay, showBanner, showCard, showTitle
 } from "./lib/Highlight.ts";
+import { appSpeechClips, installAppSpeech, setNarrationEnd, startAppSpeech } from "./lib/AppSpeech.ts";
 import { narrate } from "./lib/Narrate.ts";
 import { type StubFile, installStubs } from "./lib/Stubs.ts";
 import { type TimedStep, chapterWarnings, toChapters, toVtt } from "./lib/Timeline.ts";
@@ -173,7 +175,7 @@ async function loadTheme (scriptDir: string): Promise<string> {
 /** Drive the app through the steps. Returns the video file, the timed steps and the video's length. */
 async function recordSteps (
   { steps, prepare, setup, style }: Script, durations: number[], narration: Record<string, string>, cards: Record<string, string>,
-  theme: string, stubs: StubFile, workDir: string
+  theme: string, stubs: StubFile, workDir: string, lang: string
 ): Promise<{ video: string; timed: TimedStep[]; offset: number; total: number }> {
   const server = await createServer({
     root: ROOT, logLevel: "error", server: { port: PORT, strictPort: true }
@@ -187,6 +189,7 @@ async function recordSteps (
     const unanswered = await installStubs(context, stubs);
     await prepare?.(context);
     await installOverlay(context, theme, style);
+    await installAppSpeech(context);
     const page = await context.newPage();
     const videoStart = Date.now();
     await page.goto(`http://localhost:${PORT}/`);
@@ -206,10 +209,12 @@ async function recordSteps (
 
     const timed: TimedStep[] = [];
     const t0 = Date.now();
+    startAppSpeech(workDir, lang, t0);
     const elapsed = (): number => (Date.now() - t0) / 1000;
     for (const [index, step] of steps.entries()) {
       const start = elapsed();
       timed.push({ id: step.id, chapter: step.chapter, text: narration[step.id], start, duration: durations[index] });
+      setNarrationEnd(start + durations[index]);
       const cardHtml = cards[step.id];
       const card = Boolean(step.title || cardHtml);
       try {
@@ -235,7 +240,14 @@ async function recordSteps (
         throw new Error(`Step "${step.id}": ${(error as Error).message}`, { cause: error });
       }
       const pause = steps[index + 1]?.chapter ? CHAPTER_PAUSE_SECONDS : PAUSE_SECONDS;
-      const holdUntil = start + Math.max(durations[index], card || step.banner ? TITLE_SECONDS : 0) + pause;
+      // A card already marks a break, so it waits half the pause after its narration.
+      const hold = card
+        ? Math.max(durations[index] + pause / 2, TITLE_SECONDS)
+        : Math.max(durations[index], step.banner ? TITLE_SECONDS : 0) + pause;
+      // When the app spoke in this step, pause after it too.
+      const app = appSpeechClips().at(-1);
+      const appEnd = app && app.start >= start ? app.start + app.duration + pause : 0;
+      const holdUntil = Math.max(start + hold, appEnd);
       await page.waitForTimeout(Math.max(0, holdUntil - elapsed()) * 1000);
     }
     const total = elapsed();
@@ -255,16 +267,16 @@ async function recordSteps (
   }
 }
 
-/** Put each clip at its step's start and combine them with the recording, from `offset` on. */
+/** Put each clip at its start and combine them with the recording, from `offset` on. */
 async function combine (
-  video: string, clips: string[], timed: TimedStep[], offset: number, total: number, outFile: string
+  video: string, audio: { clip: string; start: number }[], offset: number, total: number, outFile: string
 ): Promise<void> {
-  const delays = timed.map((step, index) => `[${index + 1}:a]adelay=${Math.round(step.start * 1000)}:all=1[a${index}]`);
-  const mix = `${timed.map((_, index) => `[a${index}]`).join("")}amix=inputs=${timed.length}:normalize=0[aout]`;
+  const delays = audio.map(({ start }, index) => `[${index + 1}:a]adelay=${Math.round(start * 1000)}:all=1[a${index}]`);
+  const mix = `${audio.map((_, index) => `[a${index}]`).join("")}amix=inputs=${audio.length}:normalize=0[aout]`;
   await run("ffmpeg", [
     "-y", "-loglevel", "error",
     "-ss", offset.toFixed(3), "-i", video,
-    ...clips.flatMap((clip) => ["-i", clip]),
+    ...audio.flatMap(({ clip }) => ["-i", clip]),
     "-filter_complex", [`[0:v]scale=${OUTPUT_SIZE}:flags=lanczos[vout]`, ...delays, mix].join(";"),
     "-map", "[vout]", "-map", "[aout]", "-t", total.toFixed(3),
     "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac",
@@ -314,12 +326,21 @@ async function main (): Promise<void> {
     }
 
     console.log("2. Recording");
-    const { video, timed, offset, total } = await recordSteps(script, durations, narration, cards, theme, stubs, workDir);
+    const { video, timed, offset, total } = await recordSteps(script, durations, narration, cards, theme, stubs, workDir, lang);
 
     console.log("3. Combining video and narration");
     const base = `${script.code} - ${name}.${lang}`;
-    await combine(video, clips, timed, offset, total, path.join(workDir, `${base}.mp4`));
-    await writeFile(path.join(workDir, `${base}.vtt`), toVtt(timed));
+    const app = appSpeechClips();
+    const audio = [...clips.map((clip, index) => ({ clip, start: timed[index].start })), ...app];
+    await combine(video, audio, offset, total, path.join(workDir, `${base}.mp4`));
+    // The app's speech is captioned too, marked as the app's, among the narration in time order.
+    const cues: TimedStep[] = [
+      ...timed,
+      ...app.map((said, index) => ({
+        id: `app-${index}`, text: `[Adaptive Palette] ${said.text}`, start: said.start, duration: said.duration
+      }))
+    ].sort((a, b) => a.start - b.start);
+    await writeFile(path.join(workDir, `${base}.vtt`), toVtt(cues));
     await writeFile(path.join(workDir, `${base}.description.txt`), await loadDescription(scriptDir, lang, toChapters(timed)));
 
     const outDir = path.join(VIDEOS, "output");

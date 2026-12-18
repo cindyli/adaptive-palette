@@ -345,7 +345,7 @@ export async function highlight (page: Page, selector?: string): Promise<void> {
  * Show the pointer on the first match of `selector`, click it, then hold so the result can be seen. A pointer already
  * showing moves there. In the drawn style the pointer stays on screen and glides in from below the
  * screen when first shown, rests on the target before clicking, and holds longer after; with `box`, a red box
- * draws on around the target before the click.
+ * draws on around the target before the click. The box is removed if the click takes the target off the screen.
  */
 export async function click (page: Page, selector: string, { box = false }: { box?: boolean } = {}): Promise<void> {
   await waitForTarget(page, selector);
@@ -382,7 +382,13 @@ export async function click (page: Page, selector: string, { box = false }: { bo
     }
   }
   await target.click();
-  await page.waitForTimeout(drawn ? DRAWN_CLICK_HOLD_MS : CLICK_HOLD_MS);
+  const holdMs = drawn ? DRAWN_CLICK_HOLD_MS : CLICK_HOLD_MS;
+  const holdEnds = Date.now() + holdMs;
+  // A click that opens a folder takes its target away. Its box goes with it, rather than framing what replaced it.
+  if (box && await target.waitFor({ state: "hidden", timeout: holdMs }).then(() => true, () => false)) {
+    await page.evaluate(() => document.querySelectorAll(".videoBox").forEach((element) => element.remove()));
+  }
+  await page.waitForTimeout(Math.max(0, holdEnds - Date.now()));
 }
 
 /**

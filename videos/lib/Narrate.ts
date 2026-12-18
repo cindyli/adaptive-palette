@@ -16,20 +16,21 @@ const PYTHON = path.join(TTS_DIR, "venv", "bin", "python");
 const SCRIPT = path.join(import.meta.dirname, "edgeTts.py");
 
 /**
- * The Edge voice for each narration language. A fixed voice keeps recordings the same. List the voices with
+ * The Edge voices for each narration language: `voice` for the narrator, `appVoice` for what the app says, so the
+ * two are told apart. A fixed voice keeps recordings the same. List the voices with
  * `edge-tts --list-voices`. `sayAs` respells words the voice says wrong. Only the speech changes: captions keep
  * the written word.
  */
-export const VOICES: Record<string, { voice: string, sayAs?: Record<string, string> }> = {
+export const VOICES: Record<string, { voice: string, appVoice: string, sayAs?: Record<string, string> }> = {
   en: {
     voice: "en-US-JennyNeural",
+    appVoice: "en-US-AndrewNeural",
     sayAs: { OCAD: "Oh-cad", "Msg Style": "Message Style", "13.5": "thirteen point five", "adaptive-palette.pages.dev": "adaptive palette dot pages dot dev" }
   }
 };
-/** Slower than the voice's normal pace, so the narration is easy to follow. */
-const RATE = "-10%";
-/** Seconds of silence after a comma or colon, and after a sentence, so ideas stay apart. */
-const PHRASE_PAUSE = "0.35";
+/** A little slower than the voice's normal pace, so the narration is easy to follow. */
+const RATE = "-5%";
+/** Seconds of silence after a sentence, so ideas stay apart. */
 const SENTENCE_PAUSE = "1.2";
 
 /**
@@ -37,9 +38,12 @@ const SENTENCE_PAUSE = "1.2";
  * @param text - What to say.
  * @param lang - The narration language; must have a voice in `VOICES`.
  * @param outFile - Where to write the clip; a `.wav` path.
+ * @param speaker - "app" for the app's voice, otherwise the narrator.
  * @returns The clip's length in seconds.
  */
-export async function narrate (text: string, lang: string, outFile: string): Promise<number> {
+export async function narrate (
+  text: string, lang: string, outFile: string, speaker: "narrator" | "app" = "narrator"
+): Promise<number> {
   const voice = VOICES[lang];
   if (!voice) {
     throw new Error(`No voice for language "${lang}". Add one to VOICES in videos/lib/Narrate.ts.`);
@@ -49,7 +53,7 @@ export async function narrate (text: string, lang: string, outFile: string): Pro
   }
   const spoken = Object.entries(voice.sayAs ?? {})
     .reduce((said, [word, respelt]) => said.replaceAll(word, respelt), text);
-  await run(PYTHON, ["-I", SCRIPT, voice.voice, RATE, PHRASE_PAUSE, SENTENCE_PAUSE, outFile, spoken]);
+  await run(PYTHON, ["-I", SCRIPT, speaker === "app" ? voice.appVoice : voice.voice, RATE, SENTENCE_PAUSE, outFile, spoken]);
   const { stdout } = await run("ffprobe", [
     "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", outFile
   ]);

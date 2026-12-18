@@ -1,0 +1,16 @@
+How to use Make Sentences in Adaptive Palette. Make Sentences turns the key words of your message into full sentences. Choose one, and Adaptive Palette says it. It uses AI, so it is only in the desktop version.
+
+In this video:
+• Why use Make Sentences instead of Speak
+• Reading the sentences, in words or in Bliss, and the AI mark
+• Choosing a sentence to say it
+• Typing your own when none fit
+• Changing your message, and finishing with Done
+• How it remembers the sentence you said last
+
+Install the desktop version: https://github.com/inclusive-design/adaptive-palette/blob/main/docs/Deployment.md
+
+Funded in part by a grant from IDEA, NFRF and the Government of Canada. Developed by OCAD University and the Inclusive Design Research Centre.
+
+Chapters
+{{chapters}}

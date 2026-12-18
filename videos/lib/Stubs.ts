@@ -8,8 +8,8 @@ import type { BrowserContext } from "playwright";
 export interface StubFile {
   /** Model names `/api/tags` lists. Must include every model `public/config.json` asks for. */
   models: string[];
-  /** The first entry whose `match` appears in a chat request's body gives the reply. */
-  chat: { match: string; reply: string }[];
+  /** The first entry whose `match` appears in a chat request's body gives the reply, after `delayMs` if set. */
+  chat: { match: string; reply: string; delayMs?: number }[];
 }
 
 const OLLAMA = "http://127.0.0.1:11434/**";
@@ -45,6 +45,9 @@ export async function installStubs (context: BrowserContext, stubs: StubFile): P
       return;
     }
     const model = (JSON.parse(body) as { model: string }).model;
+    if (stub.delayMs) {
+      await new Promise((resolve) => setTimeout(resolve, stub.delayMs));
+    }
     await route.fulfill({
       headers: CORS,
       json: {

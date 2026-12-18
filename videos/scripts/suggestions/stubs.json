@@ -1,0 +1,20 @@
+{
+  "models": [
+    "gemma4:12b"
+  ],
+  "chat": [
+    {
+      "match": "Message so far: I, me love",
+      "reply": "you\nbrother\nsister\nmother\nsing",
+      "delayMs": 6000
+    },
+    {
+      "match": "predict the next word",
+      "reply": ""
+    },
+    {
+      "match": "You are a communication assistant for someone using a Bliss-symbol AAC device",
+      "reply": ""
+    }
+  ]
+}

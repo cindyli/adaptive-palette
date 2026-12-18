@@ -1,0 +1,16 @@
+How to use word suggestions in Adaptive Palette. The green row under your message shows words you might want next. Choose one to add it to your message.
+
+In this video:
+• Choosing words from the row to save choices
+• What to do when your word is not there
+• How the row learns from the messages you speak
+• AI words, and when to carry on without them (desktop version)
+• What is different on the website
+
+Try it online: https://adaptive-palette.pages.dev/
+Install the desktop version: https://github.com/inclusive-design/adaptive-palette/blob/main/docs/Deployment.md
+
+Funded in part by a grant from IDEA, NFRF and the Government of Canada. Developed by OCAD University and the Inclusive Design Research Centre.
+
+Chapters
+{{chapters}}
