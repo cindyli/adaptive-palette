@@ -19,11 +19,10 @@ AAC users:
 | 3 | Word Suggestions (`suggestions`) | Recorded |
 | 4 | Make Sentences (`sentences`) | Recorded |
 | 5 | Msg Style | Not started |
-| 6 | Indicators and Modifiers | Not started |
-| 7 | Add Symbol to Message | Not started |
-| 8 | Compose a New Word | Not started |
-| 9 | About Me | Not started |
-| 10 | Your Data | Not started |
+| 6 | Bliss Strategy: Indicators and Modifiers (`indicators-modifiers`) | Recorded |
+| 7 | Compose a New Word | Not started |
+| 8 | About Me | Not started |
+| 9 | Your Data | Not started |
 
 Support people:
 
@@ -33,9 +32,10 @@ Support people:
 | 2 | Settings Overview | Not started |
 | 3 | Switch Access and Keyboard Shortcuts | Not started |
 | 4 | Changing the Language | Not started |
-| 5 | About Me | Same video as AAC users 9 |
-| 6 | Your Data | Same video as AAC users 10 |
-| 7 | Updating and Uninstalling | Not started |
+| 5 | Add Symbol to Message | Not started |
+| 6 | About Me | Same video as AAC users 8 |
+| 7 | Your Data | Same video as AAC users 9 |
+| 8 | Updating and Uninstalling | Not started |
 
 ## Requirements
 
@@ -153,14 +153,34 @@ When writing the steps:
    a folder's fold.
 9. For switch scanning, use `lib/Switches.ts`. Turn scanning on in `prepare` by routing `config.json`, as
    `scripts/switches/` does. `showSwitches` draws the Move and Select switches in a band below the app, which it makes
-   shorter (not zoomed, which would misplace the scan outline). `press` lights one and sends its key; `showHelperTyping`
-   dims them while a helper types. `moveTo(page, selector)` presses Move until the scan is on the target, or on the exit
-   stop with `EXIT_ROW`; `choose` goes to a cell's row, then the cell, and selects it. Name targets, never press counts,
-   so a changed layout fails the recording rather than choosing the wrong cell.
+   shorter (not zoomed, which would misplace the scan outline). `press` lights one and sends its key.
+   `moveTo(page, selector)` presses Move until the scan is on the target, or on the exit stop with `EXIT_ROW`;
+   `choose` goes to a cell's row, then the cell, and selects it. Name targets, never press counts, so a changed
+   layout fails the recording rather than choosing the wrong cell.
 10. To let the viewer hear what the app says, as when choosing Speak or a sentence, click with
     `clickAndHear(page, selector)` from `lib/AppSpeech.ts`. It waits for the step's narration to end, clicks, voices
     the app's speech with a second voice, captions it as `[Adaptive Palette] …`, and holds the step until it is said.
     A plain `click` stays silent.
+
+## Guidelines for every video
+
+From reviewer feedback. They apply to every video.
+
+1. In narration, call the app "the adaptive palette". Use the name "Adaptive Palette" only where a video
+   introduces the product.
+2. Narration must match what the app does. Check it against the code or the docs, not against memory or a
+   reviewer's description.
+3. When a video builds a message, show the target message in Bliss on screen, at least when it is introduced. A
+   long build keeps it on screen. `scripts/switches/` shows it in the switch band with `showGoal`.
+4. Point with an arrow at anything the narration names by place, such as "in the second row" or "in the person
+   folder". Viewers who have to search the screen lose the audio.
+5. Say exactly what to do: which row by number, which cell, and which switch or button. Say "Press Select to move
+   through the cells in this row", not "Select goes into the row".
+6. Slow down at steps that are easy to miss, such as the extra press past a row's last cell.
+7. Show only what an AAC user can do without a helper. Leave out dialogs and boxes that need reading text or
+   typing, as Bliss users cannot use them alone.
+8. End with the shared credits card, `assets/credits.<lang>.html`. Its wording is "This research project has been
+   funded by…".
 
 ## Lessons from making video
 

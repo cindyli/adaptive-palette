@@ -1,15 +1,15 @@
 {
   "layout": {
     "en": {
-      "recorded": "2026-12-17",
-      "commit": "43cb857-dirty",
+      "recorded": "2026-12-18",
+      "commit": "9d2525c-dirty",
       "youtube": ""
     }
   },
   "switches": {
     "en": {
-      "recorded": "2026-12-17",
-      "commit": "43cb857-dirty",
+      "recorded": "2026-12-18",
+      "commit": "9d2525c-dirty",
       "youtube": ""
     }
   },
@@ -22,15 +22,22 @@
   },
   "suggestions": {
     "en": {
-      "recorded": "2026-12-17",
-      "commit": "32e85a3-dirty",
+      "recorded": "2026-12-18",
+      "commit": "9d2525c-dirty",
       "youtube": ""
     }
   },
   "sentences": {
     "en": {
-      "recorded": "2026-12-17",
-      "commit": "32e85a3-dirty",
+      "recorded": "2026-12-18",
+      "commit": "9d2525c-dirty",
+      "youtube": ""
+    }
+  },
+  "indicators-modifiers": {
+    "en": {
+      "recorded": "2026-12-18",
+      "commit": "9d2525c-dirty",
       "youtube": ""
     }
   }

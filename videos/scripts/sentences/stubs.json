@@ -4,6 +4,11 @@
   ],
   "chat": [
     {
+      "match": "Telegraphic message: I, me want walk brother today",
+      "reply": "1. I want to go for a walk with Sam today.\n2. Can Sam and I go for a walk today?",
+      "delayMs": 3000
+    },
+    {
       "match": "Telegraphic message: I, me want walk brother",
       "reply": "1. I want to go for a walk with Sam.\n2. Can Sam and I go for a walk?",
       "delayMs": 7000

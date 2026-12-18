@@ -30,6 +30,8 @@ export type OverlayStyle = "drawn";
 let drawn = false;
 
 type Box = { left: number, top: number, right: number, bottom: number };
+// The page's one target watch, kept on `window` so the next highlight or click can stop it.
+type VideoWindow = { videoWatch?: MutationObserver };
 
 const OVERLAY_CSS = `
   #videoHighlight, #videoPointer, #videoTitle, #videoBanner, #videoDraw, .videoArrow {
@@ -286,19 +288,56 @@ async function drawBox (page: Page, selector?: string): Promise<void> {
 }
 
 /**
+ * Stop the last watch, then, given `selector`, remove the highlight once no visible element matches it, as when a
+ * status message goes away. Without this, the box stays around empty space until the next step moves it.
+ */
+async function watchTarget (page: Page, selector?: string): Promise<void> {
+  await page.evaluate((target) => {
+    const win = window as unknown as VideoWindow;
+    win.videoWatch?.disconnect();
+    win.videoWatch = undefined;
+    if (!target) {
+      return;
+    }
+    // An emptied status line is clipped to 1px rather than removed, so 1px counts as hidden.
+    const visible = (): boolean => [...document.querySelectorAll(target)].some((element) => {
+      const rect = element.getBoundingClientRect();
+      return rect.width > 1 && rect.height > 1;
+    });
+    const observer = new MutationObserver(() => {
+      if (!visible()) {
+        observer.disconnect();
+        document.querySelectorAll(".videoBox").forEach((element) => element.remove());
+        document.getElementById("videoHighlight")!.style.display = "none";
+      }
+    });
+    observer.observe(document.body, { childList: true, subtree: true, attributes: true });
+    win.videoWatch = observer;
+  }, selector);
+}
+
+/**
  * Outline everything `selector` matches, as one box, and dim the rest. A box already showing moves there.
  * No selector removes the highlight. A highlight hides the pointer, and a click hides the highlight, so
  * there is one place to look. In the drawn style, a red box draws on around the target instead, with no dimming, and
- * the pointer stays.
+ * the pointer stays. The highlight goes away when its target leaves the screen.
  */
 export async function highlight (page: Page, selector?: string): Promise<void> {
   if (selector) {
     await waitForTarget(page, selector);
   }
+  // Stop the last watch first, so it cannot remove the new box while it draws.
+  await watchTarget(page);
   if (drawn) {
     await drawBox(page, selector);
-    return;
+  } else {
+    await outline(page, selector);
   }
+  await watchTarget(page, selector);
+}
+
+/** The outline style's highlight: see `highlight`. */
+async function outline (page: Page, selector?: string): Promise<void> {
   await page.evaluate((target) => {
     const box = document.getElementById("videoHighlight")!;
     // A hidden match has an empty rect at 0,0, which would stretch the box to the corner.
@@ -352,6 +391,7 @@ export async function click (page: Page, selector: string, { box = false }: { bo
   const target = page.locator(selector).first();
   const rect = (await target.boundingBox())!;
   await page.evaluate(({ x, y, isDrawn }) => {
+    (window as unknown as VideoWindow).videoWatch?.disconnect();
     document.getElementById("videoHighlight")!.style.display = "none";
     document.querySelectorAll(".videoBox").forEach((element) => element.remove());
     const pointer = document.getElementById("videoPointer")!;

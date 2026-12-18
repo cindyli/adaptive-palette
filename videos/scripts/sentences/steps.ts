@@ -5,7 +5,7 @@
 import type { Page } from "playwright";
 import type { Step } from "../../record.ts";
 import { clickAndHear } from "../../lib/AppSpeech.ts";
-import { type Word, buildMessage, sayMessages } from "../../lib/Cells.ts";
+import { type Word, buildMessage, folderCell, sayMessages, wordCell } from "../../lib/Cells.ts";
 import { arrow, click, highlight } from "../../lib/Highlight.ts";
 
 const MESSAGE = "#content-encoding-area";
@@ -19,6 +19,7 @@ const FIRST_TEXT = "I want to go for a walk with Sam.";
 const SECOND_TEXT = "Can Sam and I go for a walk?";
 const TYPED_TEXT = "Sam, can we walk to the park?";
 const FIRST = sentence(FIRST_TEXT);
+const TODAY_TEXT = "I want to go for a walk with Sam today.";
 const TYPE_BOX = `${LAYER} .sentenceTypeYourOwn input`;
 const TYPED_SPEAK = `${LAYER} .sentenceTypeYourOwn button[type="submit"]`;
 const EDIT = `${LAYER} .sentenceEditMessage`;
@@ -35,6 +36,7 @@ const WALK: Word = ["say_speak", "walk"];
 const BROTHER: Word = ["persons", "brother"];
 const MILK: Word = ["drink", "milk"];
 const MUSIC: Word = ["bliss_symbol", "music"];
+const TODAY: Word = ["day_night", "today"];
 
 /** The story's message: I want walk brother. */
 const STORY: Word[] = [I, WANT, WALK, BROTHER];
@@ -110,7 +112,25 @@ export const steps: Step[] = [
       await click(page, KEEP, { box: true });
     }
   },
-  { id: "edit", highlight: EDIT },
+  { id: "edit", action: (page) => click(page, EDIT) },
+  {
+    id: "today",
+    action: async (page) => {
+      await click(page, folderCell(TODAY[0]));
+      await click(page, wordCell(TODAY));
+    },
+    highlight: MESSAGE
+  },
+  {
+    // A different message from the story's, so "It remembers" still recalls the typed sentence.
+    id: "remake",
+    action: async (page) => {
+      await click(page, MAKE);
+      await page.locator(sentence(TODAY_TEXT)).waitFor();
+    },
+    highlight: sentence(TODAY_TEXT)
+  },
+  { id: "say-new", action: (page) => clickAndHear(page, sentence(TODAY_TEXT)) },
 
   // 6. Done
   { id: "done", chapter: "Done", action: (page) => click(page, DONE) },

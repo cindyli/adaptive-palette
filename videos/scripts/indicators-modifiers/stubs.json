@@ -1,0 +1,25 @@
+{
+  "models": [
+    "gemma4:12b"
+  ],
+  "chat": [
+    {
+      "match": "Modifiers, in order: opposite of (before), very (after)",
+      "reply": "freezing",
+      "delayMs": 6000
+    },
+    {
+      "match": "Modifiers, in order: opposite of (before)",
+      "reply": "cold",
+      "delayMs": 10000
+    },
+    {
+      "match": "predict the next word",
+      "reply": ""
+    },
+    {
+      "match": "You are a communication assistant for someone using a Bliss-symbol AAC device",
+      "reply": ""
+    }
+  ]
+}

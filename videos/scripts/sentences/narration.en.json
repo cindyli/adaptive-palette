@@ -17,10 +17,13 @@
   "delete": "Say you choose Delete by mistake. A box asks: Change your message? Changing your message will remove the sentences. Change anyway?",
   "keep": "Change anyway removes the sentences. Keep sentences leaves everything as it was.",
   "edit": "To change your message on purpose, choose Edit message. The sentences close, and your message stays, ready to change.",
+  "today": "Add today: open the day folder and choose today.",
+  "remake": "Choose Make Sentences again. Now the sentences say today.",
+  "say-new": "Choose one to say it.",
   "done": "When you have said what you wanted, choose Done. Your message and the sentences clear, ready for your next message.",
   "next-day": "The next day.",
   "recall": "You make the same message and choose Make Sentences. The sentence you said last time comes first, straight away. You chose it, so it has no AI mark.",
   "more": "Then the AI adds another one below it.",
   "recap": "That's Make Sentences. Choose it to turn your key words into full sentences. Check them, then choose one to say it. If none fit, type your own.",
-  "credits": "Funded in part by a grant from IDEA, the New Frontiers in Research Fund and the Government of Canada. Developed by OCAD University and the Inclusive Design Research Centre."
+  "credits": "This research project has been funded by IDEA, the New Frontiers in Research Fund and the Government of Canada. Developed by OCAD University and the Inclusive Design Research Centre."
 }

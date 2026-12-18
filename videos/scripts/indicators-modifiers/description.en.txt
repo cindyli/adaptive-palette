@@ -1,0 +1,15 @@
+How to use the Bliss strategies of indicators and modifiers in Adaptive Palette. An indicator is a small mark on a Bliss symbol that changes how the word is used, such as past or plural. A modifier is a Bliss symbol added before or after a word to change its meaning, such as opposite of.
+
+In this video:
+• What indicators are, and adding past to walk
+• Replacing an indicator, and removing one
+• What modifiers are, and making cold from opposite of hot
+• Where the new label comes from, with and without AI
+• Stacking modifiers, and undoing the last one
+
+Labels from AI need the desktop version: https://github.com/inclusive-design/adaptive-palette/blob/main/docs/Deployment.md
+
+This research project has been funded by IDEA, NFRF and the Government of Canada. Developed by OCAD University and the Inclusive Design Research Centre.
+
+Chapters
+{{chapters}}

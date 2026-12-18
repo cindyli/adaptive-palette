@@ -33,5 +33,5 @@
   "stop-windows": "To stop it on Windows, close the black window that opened when the app started.",
   "stop-mac": "On a Mac, it stops when you restart or shut down the computer.",
   "erase": "Erase all app data and quit, in Adjust Settings, is not a quit button. It deletes everything the person has saved, and it cannot be undone.",
-  "credits": "Funded in part by a grant from IDEA, the New Frontiers in Research Fund and the Government of Canada. Developed by OCAD University and the Inclusive Design Research Centre."
+  "credits": "This research project has been funded by IDEA, the New Frontiers in Research Fund and the Government of Canada. Developed by OCAD University and the Inclusive Design Research Centre."
 }

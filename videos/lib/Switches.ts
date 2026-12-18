@@ -38,9 +38,14 @@ const SWITCHES_CSS = `
   .videoSwitch.videoPressed .videoSwitchButton {
     transform: translateY(4px); box-shadow: 0 0 0 #fff, 0 0 0 8px #ffd400; filter: brightness(1.35);
   }
-  .videoHelperCaption { display: none; position: absolute; right: 40px; font: bold 26px/1 sans-serif; color: #fff; }
-  #videoSwitches.videoHelper .videoSwitch { opacity: 0.3; }
-  #videoSwitches.videoHelper .videoHelperCaption { display: block; }
+  /* The message being built, in Bliss, at the left of the band. A check marks each word already in the message. */
+  .videoGoal { position: absolute; left: 32px; top: 0; bottom: 0; display: flex; align-items: center; gap: 18px; }
+  .videoGoalWord { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px;
+    font: bold 16px/1 sans-serif; color: #fff; }
+  .videoGoalWord [data-bliss] { display: flex; height: 44px; padding: 2px 6px; background: #fff; border-radius: 6px; }
+  .videoGoalWord svg { height: 100%; width: auto; }
+  .videoGoalWord.videoGoalDone::after { content: "✓"; position: absolute; top: -6px; right: -10px;
+    font: bold 26px/1 sans-serif; color: #3ddc84; }
 `;
 
 /**
@@ -63,17 +68,10 @@ export async function showSwitches (page: Page): Promise<void> {
     holder.popover = "manual";
     holder.innerHTML = [["move", "Move"], ["select", "Select"]].map(([key, label]) =>
       `<div class="videoSwitch" data-switch="${key}"><div class="videoSwitchButton"></div><span>${label}</span></div>`
-    ).join("") + "<div class=\"videoHelperCaption\">Helper typing</div>";
+    ).join("");
     document.documentElement.append(holder);
     holder.showPopover();
   }, { css: SWITCHES_CSS, band: BAND_PX });
-}
-
-/** Dim the switches and show "Helper typing" while a helper types, or undo it. */
-export async function showHelperTyping (page: Page, typing: boolean): Promise<void> {
-  await page.evaluate((on) => {
-    document.getElementById("videoSwitches")!.classList.toggle("videoHelper", on);
-  }, typing);
 }
 
 /** Press one switch: light its picture and send its key, then wait for the next press. */
@@ -117,15 +115,19 @@ async function scanIsOn (page: Page, selector: string): Promise<boolean> {
 
 /**
  * Press Move until the scan is on `selector`: its row when choosing rows, its cell inside a row. No press when it is
- * already there.
+ * already there. `gapMs` adds a wait after each press, to slow a run down. Returns the number of presses, so a step
+ * can check the count its narration says.
  */
-export async function moveTo (page: Page, selector: string): Promise<void> {
-  for (let presses = 0; !(await scanIsOn(page, selector)); presses++) {
+export async function moveTo (page: Page, selector: string, { gapMs = 0 }: { gapMs?: number } = {}): Promise<number> {
+  let presses = 0;
+  for (; !(await scanIsOn(page, selector)); presses++) {
     if (presses === MAX_PRESSES) {
       throw new Error(`the scan did not reach ${selector} in ${MAX_PRESSES} presses`);
     }
     await press(page, "move");
+    await page.waitForTimeout(gapMs);
   }
+  return presses;
 }
 
 /** Choose a cell from row level: go to its row, Select, go to the cell, Select. */
@@ -134,4 +136,51 @@ export async function choose (page: Page, selector: string): Promise<void> {
   await press(page, "select");
   await moveTo(page, selector);
   await press(page, "select");
+}
+
+/** A word of the message a video builds: its Bliss composition and its English label. */
+export interface GoalWord {
+  composition: number;
+  label: string;
+}
+
+// The app's module that draws Bliss symbols, by its dev server path, so the page's own copy is used.
+const SVG_UTILS = "/src/client/utils/SvgUtils.ts";
+
+/**
+ * Draw a Bliss symbol into each empty element with `data-bliss="<composition>"`, such as on a slide, with the app's
+ * own builder.
+ */
+export async function fillBlissSymbols (page: Page): Promise<void> {
+  await page.evaluate(async (url) => {
+    const { getSvgElement } = await import(url) as { getSvgElement: (composition: number) => SVGElement };
+    for (const holder of document.querySelectorAll<HTMLElement>("[data-bliss]:empty")) {
+      holder.append(getSvgElement(Number(holder.dataset.bliss)));
+    }
+  }, SVG_UTILS);
+}
+
+/** Show `words` in Bliss with their labels at the left of the switch band. Call after `showSwitches`. */
+export async function showGoal (page: Page, words: GoalWord[]): Promise<void> {
+  await page.evaluate((goal) => {
+    const strip = document.createElement("div");
+    strip.className = "videoGoal";
+    strip.innerHTML = goal.map(({ composition, label }) =>
+      `<div class="videoGoalWord"><span data-bliss="${composition}"></span>${label}</div>`
+    ).join("");
+    document.getElementById("videoSwitches")!.append(strip);
+  }, words);
+  await fillBlissSymbols(page);
+}
+
+/** Check the goal word at `index` (from 0), as it is now in the message. */
+export async function markGoalDone (page: Page, index: number): Promise<void> {
+  await page.evaluate((at) => {
+    document.querySelectorAll(".videoGoalWord")[at].classList.add("videoGoalDone");
+  }, index);
+}
+
+/** Remove the goal strip. */
+export async function hideGoal (page: Page): Promise<void> {
+  await page.evaluate(() => document.querySelector(".videoGoal")?.remove());
 }

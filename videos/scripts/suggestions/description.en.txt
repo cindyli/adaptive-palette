@@ -10,7 +10,7 @@ In this video:
 Try it online: https://adaptive-palette.pages.dev/
 Install the desktop version: https://github.com/inclusive-design/adaptive-palette/blob/main/docs/Deployment.md
 
-Funded in part by a grant from IDEA, NFRF and the Government of Canada. Developed by OCAD University and the Inclusive Design Research Centre.
+This research project has been funded by IDEA, NFRF and the Government of Canada. Developed by OCAD University and the Inclusive Design Research Centre.
 
 Chapters
 {{chapters}}
