@@ -1,0 +1,38 @@
+{
+  "models": [
+    "gemma4:12b"
+  ],
+  "chat": [
+    {
+      "match": "Message so far: I, me want walk brother",
+      "reply": "please\nnow\ntoday"
+    },
+    {
+      "match": "predict the next word",
+      "reply": ""
+    },
+    {
+      "match": "You name new words",
+      "reply": ""
+    },
+    {
+      "match": "Feeling: sad",
+      "reply": "1. I'm feeling sad. Sam, can we go for a walk, please?\n2. I'm sad. Can we go for a walk, Sam?",
+      "delayMs": 3000
+    },
+    {
+      "match": "Intent: question",
+      "reply": "1. Sam, can we go for a walk?\n2. Do you want to go for a walk with me, Sam?",
+      "delayMs": 3000
+    },
+    {
+      "match": "Telegraphic message: I, me want walk brother",
+      "reply": "1. I want to go for a walk with Sam.\n2. I'm going for a walk with Sam.",
+      "delayMs": 3000
+    },
+    {
+      "match": "You are a communication assistant for someone using a Bliss-symbol AAC device",
+      "reply": ""
+    }
+  ]
+}

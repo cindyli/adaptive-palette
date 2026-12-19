@@ -99,10 +99,19 @@ export const steps: Step[] = [
     }
   },
   { id: "helper", highlight: DIALOG },
-  { id: "categories", highlight: CATEGORY },
+  {
+    // A native dropdown's list is not recorded, so show the options as a list in the page.
+    id: "categories",
+    action: (page) => page.locator(CATEGORY).evaluate((element) => {
+      const select = element as HTMLSelectElement;
+      select.size = select.options.length;
+    }),
+    highlight: CATEGORY
+  },
   {
     id: "note",
     action: async (page) => {
+      await page.locator(CATEGORY).evaluate((select) => select.removeAttribute("size"));
       await page.selectOption(CATEGORY, "Family");
       await click(page, NOTE_TEXT);
       await page.locator(NOTE_TEXT).pressSequentially(SAM_FACT, { delay: 90 });
@@ -140,23 +149,11 @@ export const steps: Step[] = [
     action: (page) => page.locator(button("Accept", PET)).waitFor(),
     highlight: SUGGESTIONS
   },
-  {
-    id: "music",
-    action: async (page) => {
-      await highlight(page, card("Accept", MUSIC));
-      await page.waitForTimeout(4000);  // "...That's true."
-      await click(page, button("Accept", MUSIC), { box: true });
-    }
-  },
+  { id: "music", highlight: card("Accept", MUSIC) },
+  { id: "music-accept", action: (page) => click(page, button("Accept", MUSIC), { box: true }) },
   { id: "learnt", highlight: card("Delete", MUSIC) },
-  {
-    id: "pet",
-    action: async (page) => {
-      await highlight(page, card("Reject", PET));
-      await page.waitForTimeout(7000);  // "...The AI guessed wrong."
-      await click(page, button("Reject", PET), { box: true });
-    }
-  },
+  { id: "pet", highlight: card("Reject", PET) },
+  { id: "pet-reject", action: (page) => click(page, button("Reject", PET), { box: true }) },
   { id: "turned-down", highlight: DISMISSED },
   {
     // Closed here, not under the next card: an open dialog draws above a title card.
@@ -170,15 +167,8 @@ export const steps: Step[] = [
 
   // 4. Changing your mind
   { id: "month", chapter: "Changing your mind", title: true },
-  {
-    id: "add-back",
-    action: async (page) => {
-      await openAboutMe(page);
-      await highlight(page, DISMISSED);
-      await page.waitForTimeout(1500);  // "Under Suggestions you turned down"
-      await click(page, button("Add back", PET), { box: true });
-    }
-  },
+  { id: "add-back", action: openAboutMe, highlight: DISMISSED },
+  { id: "add-back-choose", action: (page) => click(page, button("Add back", PET), { box: true }) },
   { id: "moved", highlight: card("Delete", PET) },
   {
     id: "delete",

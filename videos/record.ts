@@ -234,8 +234,14 @@ async function recordSteps (
         if (step.banner) {
           await showBanner(page, step.banner);
         }
-        await step.action?.(page);
-        await highlight(page, step.highlight);
+        if (step.action && !step.highlight) {
+          // Clear the last step's box first, so a box the action draws stays until the next step.
+          await highlight(page);
+          await step.action(page);
+        } else {
+          await step.action?.(page);
+          await highlight(page, step.highlight);
+        }
       } catch (error) {
         throw new Error(`Step "${step.id}": ${(error as Error).message}`, { cause: error });
       }

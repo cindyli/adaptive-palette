@@ -25,7 +25,7 @@ export const VOICES: Record<string, { voice: string, appVoice: string, sayAs?: R
   en: {
     voice: "en-US-JennyNeural",
     appVoice: "en-US-AndrewNeural",
-    sayAs: { OCAD: "Oh-cad", "Msg Style": "Message Style", "13.5": "thirteen point five", "adaptive-palette.pages.dev": "adaptive palette dot pages dot dev" }
+    sayAs: { OCAD: "Oh-cad", "Msg Style button": "M S G Style button", "Msg Style": "Message Style", "13.5": "thirteen point five", "adaptive-palette.pages.dev": "adaptive palette dot pages dot dev" }
   }
 };
 /** A little slower than the voice's normal pace, so the narration is easy to follow. */

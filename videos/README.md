@@ -18,7 +18,7 @@ AAC users:
 | 2 | Using Two Switches (`switches`) | Recorded |
 | 3 | Word Suggestions (`suggestions`) | Recorded |
 | 4 | Make Sentences (`sentences`) | Recorded |
-| 5 | Msg Style | Not started |
+| 5 | Msg Style (`message-style`) | Recorded |
 | 6 | Bliss Strategy: Indicators and Modifiers (`indicators-modifiers`) | Recorded |
 | 7 | Compose a New Word (`compose-word`) | Recorded |
 | 8 | About Me (`about-me`) | Recorded |

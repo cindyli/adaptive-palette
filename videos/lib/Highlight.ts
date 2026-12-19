@@ -3,8 +3,8 @@
  * screen dimmed, a pointer that shows each click, arrows, and a banner title strip. Nothing flashes or pulses. The
  * outline is magenta, a colour the app does not use, and the pointer is a white ring edged in black, so both stand
  * out on any image or text. In the "drawn" style, red boxes and arrows draw themselves on instead, and the pointer
- * stays on screen and glides from click to click. All of it sits in the browser's top layer, so it shows above an open
- * dialog too.
+ * glides from click to click, fading out between them; a click on a boxed target shows no pointer. All of it sits
+ * in the browser's top layer, so it shows above an open dialog too.
  */
 import type { BrowserContext, Page } from "playwright";
 
@@ -22,6 +22,8 @@ const DRAW_MS = 600;
 // The drawn style: the pointer rests on a target this long before clicking, and the result is held this long after.
 const DWELL_MS = 600;
 const DRAWN_CLICK_HOLD_MS = 1500;
+// The drawn style: the pointer fades out as a click lands, and in again before the next click.
+const POINTER_FADE_MS = 300;
 
 /** The overlay's look: the default outline and ring, or "drawn" red boxes and arrows with a pointer that stays. */
 export type OverlayStyle = "drawn";
@@ -59,7 +61,7 @@ const OVERLAY_CSS = `
     display: none; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%;
     background: rgba(255, 0, 140, 0.35); border: 6px solid #fff;
     box-shadow: 0 0 0 3px #000, inset 0 0 0 3px #000;
-    transition: left ${POINTER_MOVE_MS}ms ease, top ${POINTER_MOVE_MS}ms ease;
+    transition: left ${POINTER_MOVE_MS}ms ease, top ${POINTER_MOVE_MS}ms ease, opacity ${POINTER_FADE_MS}ms ease;
   }
   #videoBanner {
     display: none; top: 0; left: 0; right: 0; height: ${BANNER_HEIGHT}px; align-items: center; justify-content: center;
@@ -107,6 +109,28 @@ export async function installOverlay (context: BrowserContext, themeCss = "", st
         document.documentElement.append(element);
         element.showPopover();
       }
+      // Keep each red box on its target, which moves when a dialog scrolls or grows. Same box as `boxPath`.
+      const follow = (): void => {
+        for (const box of document.querySelectorAll<SVGPathElement>(".videoBox")) {
+          const rects = box.dataset.key ? [...document.querySelectorAll(box.dataset.key)]
+            .map((element) => element.getBoundingClientRect())
+            .filter((rect) => rect.width > 0 && rect.height > 0) : [];
+          if (rects.length === 0) {
+            continue;
+          }
+          const pad = 4;
+          const left = Math.min(...rects.map((rect) => rect.left)) - pad;
+          const top = Math.min(...rects.map((rect) => rect.top)) - pad;
+          const right = Math.max(...rects.map((rect) => rect.right)) + pad;
+          const bottom = Math.max(...rects.map((rect) => rect.bottom)) + pad;
+          const path = `M${left} ${top}H${right}V${bottom}H${left}Z`;
+          if (box.getAttribute("d") !== path) {
+            box.setAttribute("d", path);
+          }
+        }
+        requestAnimationFrame(follow);
+      };
+      requestAnimationFrame(follow);
       const title = sessionStorage.getItem("videoTitle");
       const cardHtml = sessionStorage.getItem("videoCard");
       if (title !== null || cardHtml !== null) {
@@ -139,7 +163,7 @@ export async function installOverlay (context: BrowserContext, themeCss = "", st
  */
 export async function clearOverlay (page: Page, keepCard = false): Promise<void> {
   const fading = await page.evaluate(({ keep, fadeMs, isDrawn }) => {
-    // The drawn style's pointer stays on screen, so each click glides from where the last one was.
+    // The drawn style's pointer keeps its place, so each click glides from where the last one was.
     if (!isDrawn) {
       document.getElementById("videoPointer")!.style.display = "none";
     }
@@ -292,7 +316,7 @@ async function drawBox (page: Page, selector?: string): Promise<void> {
 /**
  * Stop the last watch, then, given `selector`, remove the highlight once no visible element matches it, as when a
  * status message goes away. Without this, the box stays around empty space until the next step moves it. While the
- * target stays, a drawn box moves with it.
+ * target stays, the loop in `installOverlay` keeps a drawn box on it.
  */
 async function watchTarget (page: Page, selector?: string): Promise<void> {
   await page.evaluate((target) => {
@@ -312,24 +336,6 @@ async function watchTarget (page: Page, selector?: string): Promise<void> {
         observer.disconnect();
         document.querySelectorAll(".videoBox").forEach((element) => element.remove());
         document.getElementById("videoHighlight")!.style.display = "none";
-        return;
-      }
-      // Move a drawn box with its target, as when a dialog grows and its title moves up. Same box as `boxPath`.
-      const box = document.querySelector(".videoBox");
-      if (box) {
-        const rects = [...document.querySelectorAll(target)]
-          .map((element) => element.getBoundingClientRect())
-          .filter((rect) => rect.width > 0 && rect.height > 0);
-        const pad = 4;
-        const left = Math.min(...rects.map((rect) => rect.left)) - pad;
-        const top = Math.min(...rects.map((rect) => rect.top)) - pad;
-        const right = Math.max(...rects.map((rect) => rect.right)) + pad;
-        const bottom = Math.max(...rects.map((rect) => rect.bottom)) + pad;
-        const path = `M${left} ${top}H${right}V${bottom}H${left}Z`;
-        // Only on a change: setting it is a mutation too, which would call this again.
-        if (box.getAttribute("d") !== path) {
-          box.setAttribute("d", path);
-        }
       }
     });
     observer.observe(document.body, { childList: true, subtree: true, attributes: true });
@@ -402,19 +408,58 @@ async function outline (page: Page, selector?: string): Promise<void> {
 }
 
 /**
- * Show the pointer on the first match of `selector`, click it, then hold so the result can be seen. A pointer already
- * showing moves there. In the drawn style the pointer stays on screen and glides in from below the
- * screen when first shown, rests on the target before clicking, and holds longer after; with `box`, a red box
- * draws on around the target before the click. The box is removed if the click takes the target off the screen.
+ * Show the pointer on the first match of `selector`, click it, then hold so the result can be seen. In the drawn
+ * style, the pointer fades out as the click lands, so it is not seen over what the click opens, such as a dialog. It
+ * keeps its place, and fades in there at the next click to glide on. With `box`, a red box draws on around the target
+ * instead, and no pointer shows. The box is removed if the click takes the target off the screen.
  */
 export async function click (page: Page, selector: string, { box = false }: { box?: boolean } = {}): Promise<void> {
   await waitForTarget(page, selector);
   const target = page.locator(selector).first();
-  const rect = (await target.boundingBox())!;
-  await page.evaluate(({ x, y, isDrawn }) => {
+  // Before the pointer shows, so it is never seen inside the last step's box.
+  await page.evaluate(() => {
     (window as unknown as VideoWindow).videoWatch?.disconnect();
     document.getElementById("videoHighlight")!.style.display = "none";
     document.querySelectorAll(".videoBox").forEach((element) => element.remove());
+  });
+  if (drawn && box) {
+    await drawPath(page, boxPath(await firstBox(page, selector)), "videoBox", selector);
+  } else {
+    const rect = (await target.boundingBox())!;
+    await showPointerAt(page, rect.x + rect.width / 2, rect.y + rect.height / 2);
+  }
+  await target.click();
+  const holdMs = drawn ? DRAWN_CLICK_HOLD_MS : CLICK_HOLD_MS;
+  const holdEnds = Date.now() + holdMs;
+  if (drawn) {
+    await page.evaluate(() => { document.getElementById("videoPointer")!.style.opacity = "0"; });
+  }
+  // A click that opens a folder takes its target away. Its box goes with it, rather than framing what replaced it.
+  if (box && await target.waitFor({ state: "hidden", timeout: holdMs }).then(() => true, () => false)) {
+    await page.evaluate(() => document.querySelectorAll(".videoBox").forEach((element) => element.remove()));
+  }
+  await page.waitForTimeout(Math.max(0, holdEnds - Date.now()));
+}
+
+/**
+ * Move the pointer to `x`, `y`. A pointer already showing glides there. In the drawn style, a new pointer glides in
+ * from below the screen, a faded one fades in where it is first, and it rests on the target before the click.
+ */
+async function showPointerAt (page: Page, x: number, y: number): Promise<void> {
+  const fadingIn = drawn && await page.evaluate(() => {
+    const pointer = document.getElementById("videoPointer")!;
+    if (pointer.style.display !== "block" || pointer.style.opacity !== "0") {
+      return false;
+    }
+    pointer.hidePopover();
+    pointer.showPopover();
+    pointer.style.opacity = "";
+    return true;
+  });
+  if (fadingIn) {
+    await page.waitForTimeout(POINTER_FADE_MS);
+  }
+  await page.evaluate(({ left, top, isDrawn }) => {
     const pointer = document.getElementById("videoPointer")!;
     const appearing = pointer.style.display !== "block";
     // Every time, so it stays above a dialog opened since it was last drawn.
@@ -422,34 +467,24 @@ export async function click (page: Page, selector: string, { box = false }: { bo
     pointer.showPopover();
     if (appearing) {
       pointer.style.transition = "none";
+      pointer.style.opacity = "";
       if (isDrawn) {
         // Start just below the screen and glide in, so it never appears from nowhere.
         Object.assign(pointer.style, { left: `${innerWidth / 2}px`, top: `${innerHeight + 20}px`, display: "block" });
       } else {
-        Object.assign(pointer.style, { left: `${x}px`, top: `${y}px` });
+        Object.assign(pointer.style, { left: `${left}px`, top: `${top}px` });
       }
       pointer.getBoundingClientRect();  // Place it before turning the move transition back on.
       pointer.style.transition = "";
       pointer.style.display = "block";
     }
-    pointer.style.left = `${x}px`;
-    pointer.style.top = `${y}px`;
-  }, { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2, isDrawn: drawn });
+    pointer.style.left = `${left}px`;
+    pointer.style.top = `${top}px`;
+  }, { left: x, top: y, isDrawn: drawn });
   await page.waitForTimeout(POINTER_MOVE_MS + 100);
   if (drawn) {
     await page.waitForTimeout(DWELL_MS);
-    if (box) {
-      await drawPath(page, boxPath(await firstBox(page, selector)), "videoBox", selector);
-    }
   }
-  await target.click();
-  const holdMs = drawn ? DRAWN_CLICK_HOLD_MS : CLICK_HOLD_MS;
-  const holdEnds = Date.now() + holdMs;
-  // A click that opens a folder takes its target away. Its box goes with it, rather than framing what replaced it.
-  if (box && await target.waitFor({ state: "hidden", timeout: holdMs }).then(() => true, () => false)) {
-    await page.evaluate(() => document.querySelectorAll(".videoBox").forEach((element) => element.remove()));
-  }
-  await page.waitForTimeout(Math.max(0, holdEnds - Date.now()));
 }
 
 /**

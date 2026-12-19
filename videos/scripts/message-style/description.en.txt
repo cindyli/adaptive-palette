@@ -1,0 +1,14 @@
+How to use Msg Style in Adaptive Palette. Msg Style tells the AI how you mean your message: a question, a request, a feeling, or how urgent it is. Make Sentences and word suggestions then fit what you meant. It uses AI, so it is only in the desktop version.
+
+In this video:
+• Why Msg Style: asking Sam, not telling him
+• Choosing a style, and what each row means
+• Mixing styles, and taking one off
+• Done clears the message and its style
+
+Install the desktop version: https://github.com/inclusive-design/adaptive-palette/blob/main/docs/Deployment.md
+
+This research project has been funded by IDEA, NFRF and the Government of Canada. Developed by OCAD University and the Inclusive Design Research Centre.
+
+Chapters
+{{chapters}}

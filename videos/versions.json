@@ -50,8 +50,15 @@
   },
   "about-me": {
     "en": {
-      "recorded": "2026-12-18",
-      "commit": "654775a-dirty",
+      "recorded": "2026-12-19",
+      "commit": "3bf9a9f-dirty",
+      "youtube": ""
+    }
+  },
+  "message-style": {
+    "en": {
+      "recorded": "2026-12-19",
+      "commit": "3bf9a9f-dirty",
       "youtube": ""
     }
   }
