@@ -95,6 +95,7 @@ export const steps: Step[] = [
     },
     highlight: sentence(PLAIN_TEXT)
   },
+  { id: "button", highlight: MSG_STYLE },
 
   // 2. Choose a style
   { id: "open-style", chapter: "Choose a style", action: (page) => click(page, MSG_STYLE) },
